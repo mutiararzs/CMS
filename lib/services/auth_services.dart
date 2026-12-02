@@ -1,20 +1,29 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/login_request.dart';
 import '../models/register_request.dart';
 
 class AuthService {
-  /// Ubah ke false dan isi baseUrl saat REST API dari tim backend sudah siap.
-  static const bool useDummy = true;
-  static const String baseUrl = 'https://api.example.com/api';
+  static const bool useDummy = false;
+
+  static const String baseUrl =
+      kIsWeb ? 'http://127.0.0.1:8000/api' : 'http://10.0.2.2:8000/api';
 
   final Dio _dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
+      headers: {'Accept': 'application/json'},
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
     ),
   );
+
+  Future<void> _saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', token);
+  }
 
   /// Mengembalikan true jika login berhasil.
   /// Error jaringan/server dilempar ke pemanggil (ditangkap di LoginViewModel).
@@ -24,8 +33,12 @@ class AuthService {
       return true;
     }
 
-    final res = await _dio.post('/auth/login', data: request.toJson());
-    return res.statusCode == 200;
+    final res = await _dio.post('/login', data: request.toJson());
+    if (res.statusCode == 200) {
+      await _saveToken(res.data['token']);
+      return true;
+    }
+    return false;
   }
 
   /// Mengembalikan true jika pendaftaran berhasil.
@@ -35,8 +48,12 @@ class AuthService {
       return true;
     }
 
-    final res = await _dio.post('/auth/register', data: request.toJson());
-    return res.statusCode == 200 || res.statusCode == 201;
+    final res = await _dio.post('/register', data: request.toJson());
+    if (res.statusCode == 200 || res.statusCode == 201) {
+      await _saveToken(res.data['token']);
+      return true;
+    }
+    return false;
   }
 
   Future<void> loginWithSocial(String providerName) async {

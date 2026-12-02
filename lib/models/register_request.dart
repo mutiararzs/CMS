@@ -19,7 +19,7 @@ class RegisterRequest {
   }
 
   Map<String, dynamic> toJson() => {
-        'full_name': fullName,
+        'name': fullName,
         'birth_date': birthDateIso,
         'email': email,
         'password': password,
