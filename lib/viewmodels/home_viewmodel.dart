@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'soal_tes_viewmodel.dart';
+import '../services/user_session.dart';
 
 class HomeViewModel extends ChangeNotifier {
   // TODO: ganti data dummy ini dengan data dari REST API saat backend siap.
-  final String name = 'Rizky';
-  final String studentInfo = 'Siswa Kelas 12 SMA • IPA';
+    HomeViewModel() {
+    UserSession.instance.addListener(notifyListeners);
+  }
+
+  String get name => UserSession.instance.user?.firstName ?? '';
+  String get studentInfo => UserSession.instance.user?.studentInfo ?? '';
 
   final int totalQuestions = SoalTesViewModel.questionLimit;
-  final int estimatedMinutes = 5;
+    final int estimatedMinutes = SoalTesViewModel.estimatedMinutes;
   final DateTime assessmentDate = DateTime(2024, 5, 18);
 
   final String lastTestTitle = 'Tes RIASEC Minat & Bakat';
@@ -32,6 +37,12 @@ class HomeViewModel extends ChangeNotifier {
 
   String get assessmentDateText => formatDate(assessmentDate);
   String get lastTestDateText => formatDate(lastTestDate);
+
+    @override
+    void dispose() {
+      UserSession.instance.removeListener(notifyListeners);
+      super.dispose();
+    }
 
   void selectTab(int index) {
     if (index == _tabIndex) return;

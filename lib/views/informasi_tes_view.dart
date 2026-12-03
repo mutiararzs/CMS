@@ -13,6 +13,7 @@ class InformasiTesView extends StatelessWidget {
   const InformasiTesView({super.key});
 
   static const _tipBg = Color(0xFFDDE9FF);
+  static const _error = Color(0xFFBA1A1A);
 
   Future<void> _start(BuildContext context) async {
     final vm = context.read<InformasiTesViewModel>();
@@ -56,6 +57,10 @@ class InformasiTesView extends StatelessWidget {
                         const SizedBox(height: 24),
                         _buildDimensionCard(vm),
                         const SizedBox(height: 24),
+                        if (vm.errorMessage != null) ...[
+                          _buildError(vm.errorMessage!),
+                          const SizedBox(height: 12),
+                        ],
                         _buildStartButton(context, vm),
                       ],
                     ),
@@ -427,6 +432,19 @@ class InformasiTesView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildError(String message) {
+    return Text(
+      message,
+      textAlign: TextAlign.center,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 13,
+        height: 18 / 13,
+        fontWeight: FontWeight.w500,
+        color: _error,
       ),
     );
   }

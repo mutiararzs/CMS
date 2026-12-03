@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import '../services/user_session.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   // TODO: ganti data dummy ini dengan data dari REST API saat backend siap.
-  final String name = 'Rizky Pratama';
-  final String studentInfo = 'Siswa Kelas 12 SMA • IPA 1';
-  final String school = 'SMA Negeri 70 Jakarta';
+  ProfileViewModel() {
+    UserSession.instance.addListener(notifyListeners);
+  }
+
+  String get name => UserSession.instance.user?.fullName ?? '';
+  String get studentInfo => UserSession.instance.user?.studentInfo ?? '';
+  String get school => UserSession.instance.user?.school ?? 'Sekolah belum diisi';
+
+  // TODO: ganti dengan data dari REST API setelah fitur skoring selesai.
   final int completedCount = 3;
 
   final String lastTestTitle = 'Tes RIASEC Minat\nKarir';
@@ -13,4 +20,10 @@ class ProfileViewModel extends ChangeNotifier {
   final String lastTestType = 'Investigatif';
 
   final String appVersion = 'Bakat Mercu Mobile v1.0.0';
+
+  @override
+  void dispose() {
+    UserSession.instance.removeListener(notifyListeners);
+    super.dispose();
+  }
 }

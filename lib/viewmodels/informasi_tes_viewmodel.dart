@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'soal_tes_viewmodel.dart';
+import '../services/test_session.dart';
 
 class TestStat {
   final IconData icon;
@@ -18,7 +19,7 @@ class InformasiTesViewModel extends ChangeNotifier {
       'dan potensi karier ideal berdasarkan teori Holland Code.';
 
   final int totalQuestions = SoalTesViewModel.questionLimit;
-  final int estimatedMinutes = 5;
+  final int estimatedMinutes = SoalTesViewModel.estimatedMinutes;
 
   late final List<TestStat> stats = [
     TestStat(
@@ -58,17 +59,22 @@ class InformasiTesViewModel extends ChangeNotifier {
 
   bool _isStarting = false;
   bool _disposed = false;
+  String? _errorMessage;
   bool get isStarting => _isStarting;
+  String? get errorMessage => _errorMessage;
 
-  /// Mengembalikan true jika tes siap dimulai.
+  /// Mengembalikan true jika soal berhasil dimuat dan tes siap dimulai.
   Future<bool> startTest() async {
     if (_isStarting) return false;
     _isStarting = true;
+    _errorMessage = null;
     notifyListeners();
     try {
-      // TODO: POST /assessments/riasec/start via Dio, lalu ambil daftar soal.
-      await Future.delayed(const Duration(milliseconds: 300));
+      await TestSession.instance.loadQuestions();
       return true;
+    } catch (_) {
+      _errorMessage = 'Gagal memuat soal. Periksa koneksi internet lalu coba lagi.';
+      return false;
     } finally {
       _isStarting = false;
       notifyListeners();

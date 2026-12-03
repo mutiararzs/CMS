@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/login_request.dart';
 import '../models/register_request.dart';
+import 'user_session.dart';
 
 class AuthService {
   static const bool useDummy = false;
@@ -51,6 +52,7 @@ class AuthService {
     final res = await _dio.post('/register', data: request.toJson());
     if (res.statusCode == 200 || res.statusCode == 201) {
       await _saveToken(res.data['token']);
+      UserSession.instance.setUser(res.data['user']);
       return true;
     }
     return false;

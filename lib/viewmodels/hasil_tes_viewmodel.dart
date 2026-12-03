@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/test_session.dart';
 
 class CareerRecommendation {
   final String title;
@@ -22,59 +23,55 @@ class MajorRecommendation {
 }
 
 class HasilTesViewModel extends ChangeNotifier {
-  // TODO: ganti data dummy ini dengan hasil dari REST API (GET /assessments/{id}/result).
-  final DateTime completedAt = DateTime(2024, 5, 18);
+  static const _domainNames = {
+    'R': 'Realistik',
+    'I': 'Investigatif',
+    'A': 'Artistik',
+    'S': 'Sosial',
+    'E': 'Enterprising',
+    'C': 'Konvensional',
+  };
 
-  final String dominantCode = 'I • R • E';
-  final String dominantLabel = 'Investigatif - Realistik - Enterprising';
+  final Map<String, dynamic> _result = TestSession.instance.result ?? {};
 
-  final String profileTitle = 'Profil Utama: Investigatif & Realistik';
-  final String profileDescription =
-      'Anda memiliki rasa ingin tahu intelektual yang tajam dipadukan dengan '
-      'kemampuan eksekusi teknis yang praktis dan terstruktur. Anda sangat '
-      'terstimulasi ketika membedah masalah yang kompleks serta merancang '
-      'solusi konkret di dunia nyata.';
-  final List<String> traits = const [
-    'Berpikir Analitis',
-    'Eksplorasi Teknologi',
-    'Problem Solver Praktis',
-  ];
+  List<String> get _codes =>
+      ((_result['holland_code'] as String?) ?? '')
+          .split('-')
+          .where((c) => c.isNotEmpty)
+          .toList();
 
-  final List<CareerRecommendation> careers = const [
-    CareerRecommendation(
-      title: 'Insinyur Perangkat Lunak',
-      subtitle: 'Software Engineer • Sistem & Cloud',
-      icon: Icons.code_rounded,
-      tags: ['High Growth', 'Stem Tech'],
-    ),
-    CareerRecommendation(
-      title: 'Peneliti & Analis Data',
-      subtitle: 'Data Scientist • AI Specialist',
-      icon: Icons.analytics_outlined,
-      tags: ['Komp. Analitik', 'Machine Learning'],
-    ),
-    CareerRecommendation(
-      title: 'Ahli Robotika & IoT',
-      subtitle: 'Robotics • Otomasi Terapan',
-      icon: Icons.precision_manufacturing_outlined,
-      tags: ['Hardware & AI', 'Otomasi Cerdas'],
-    ),
-  ];
+  List<dynamic> get _topInterests =>
+      ((_result['basic_interests'] as List?) ?? const []).take(3).toList();
 
-  final List<MajorRecommendation> majors = const [
-    MajorRecommendation(
-      title: 'Teknik Informatika / Ilmu Komputer',
-      faculty: 'Fakultas Ilmu Komputer (FASILKOM)',
-    ),
-    MajorRecommendation(
-      title: 'Sains Data & Kecerdasan Buatan',
-      faculty: 'Fakultas Sains & Teknologi Matematika',
-    ),
-    MajorRecommendation(
-      title: 'Teknik Elektro & Mekatronika',
-      faculty: 'Fakultas Teknik Industri & Rekayasa',
-    ),
-  ];
+  DateTime get completedAt =>
+      DateTime.tryParse((_result['created_at'] as String?) ?? '')?.toLocal() ??
+      DateTime.now();
+
+  /// Contoh: S • A • I
+  String get dominantCode => _codes.join(' • ');
+
+  /// Contoh: Sosial - Artistik - Investigatif
+  String get dominantLabel => _codes.map((c) => _domainNames[c]).join(' - ');
+
+  /// Contoh: Profil Utama: Sosial & Artistik
+  String get profileTitle => _codes.length < 2
+      ? ''
+      : 'Profil Utama: ${_domainNames[_codes[0]]} & ${_domainNames[_codes[1]]}';
+
+  String get profileDescription => _topInterests.isEmpty
+      ? ''
+      : 'Berdasarkan jawaban Anda, minat terkuat Anda ada pada '
+          '${_topInterests.map((b) => b['name']).join(', ')}.';
+
+  /// Tiga minat teratas, contoh: Counseling 100%
+  List<String> get traits => [
+        for (final b in _topInterests)
+          '${b['name']} ${(b['percent'] as num).round()}%',
+      ];
+
+  // TODO: isi dari tabel pemetaan jurusan & karier setelah datanya tersedia.
+  final List<CareerRecommendation> careers = const [];
+  final List<MajorRecommendation> majors = const [];
 
   String get completedDateText {
     const months = [

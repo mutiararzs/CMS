@@ -1,3 +1,5 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -20,6 +22,7 @@ class SoalTesView extends StatelessWidget {
   static const _slate100 = Color(0xFFF1F5F9);
   static const _answered = Color(0xFFC9EE9E);
   static const _bulb = Color(0xFFFFE100);
+  static const _error = Color(0xFFBA1A1A);
 
   Future<bool> _confirmExit(BuildContext context) async {
     final res = await showDialog<bool>(
@@ -27,7 +30,7 @@ class SoalTesView extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Keluar dari tes?'),
         content: const Text(
-            'Jawaban yang sudah diisi akan hilang jika Anda keluar sekarang.'),
+            'Jawaban yang sudah diisi tersimpan otomatis, sehingga Anda bisa melanjutkan tes nanti.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -91,7 +94,7 @@ class SoalTesView extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 children: [
-                  _buildAppBar(context),
+                  _buildAppBar(context, vm),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                     child: _buildNumberPanel(vm),
@@ -114,6 +117,7 @@ class SoalTesView extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (vm.errorMessage != null) _buildError(vm.errorMessage!),
                   _buildBottomBar(context, vm),
                 ],
               ),
@@ -124,7 +128,7 @@ class SoalTesView extends StatelessWidget {
     );
   }
 
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, SoalTesViewModel vm) {
     return SizedBox(
       height: 65,
       child: Padding(
@@ -142,17 +146,48 @@ class SoalTesView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Text(
-              'Sesi Penilaian Aktif',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                height: 26 / 18,
-                fontWeight: FontWeight.w600,
-                color: LoginColors.textDark,
+            Expanded(
+              child: Text(
+                'Sesi Penilaian Aktif',
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  height: 26 / 18,
+                  fontWeight: FontWeight.w600,
+                  color: LoginColors.textDark,
+                ),
               ),
             ),
+            _buildTimer(vm),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildTimer(SoalTesViewModel vm) {
+    final color = vm.isTimeLow ? _error : _ink;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: _slate100,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.timer_outlined, size: 16, color: color),
+          const SizedBox(width: 4),
+          Text(
+            vm.isTimeUp ? 'Waktu habis' : vm.remainingText,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -165,35 +200,14 @@ class SoalTesView extends StatelessWidget {
         color: _questionBg,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            color: _slate700,
-            child: Text(
-              'KATEGORI: ${vm.current.categoryLabel}',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
-                height: 14 / 10,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.underline,
-                decorationColor: Colors.white,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            vm.current.text,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              height: 24.75 / 18,
-              fontWeight: FontWeight.w600,
-              color: _ink,
-            ),
-          ),
-        ],
+      child: Text(
+        vm.current.text,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 18,
+          height: 24.75 / 18,
+          fontWeight: FontWeight.w600,
+          color: _ink,
+        ),
       ),
     );
   }
@@ -298,6 +312,22 @@ class SoalTesView extends StatelessWidget {
     );
   }
 
+  Widget _buildError(String message) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 13,
+          height: 18 / 13,
+          fontWeight: FontWeight.w500,
+          color: _error,
+        ),
+      ),
+    );
+  }
+
   Widget _buildNumberPanel(SoalTesViewModel vm) {
     return Container(
       width: double.infinity,
@@ -327,7 +357,7 @@ class SoalTesView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  '${vm.pageEnd - vm.pageStart} Soal',
+                  '${vm.pageStart + 1}-${vm.pageEnd} dari ${vm.total}',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     height: 15 / 10,

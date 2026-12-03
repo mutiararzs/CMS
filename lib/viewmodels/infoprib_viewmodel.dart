@@ -1,15 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../services/user_session.dart';
 
 class InformasiPribadiViewModel extends ChangeNotifier {
-  // TODO: ganti data awal dan proses simpan dengan REST API saat backend siap.
   final formKey = GlobalKey<FormState>();
-  final fullNameController = TextEditingController(text: 'Rizky Pratama');
+  final fullNameController = TextEditingController();
   final birthDateController = TextEditingController();
-  final phoneController = TextEditingController(text: '+62 812-3456-7890');
-  final schoolController = TextEditingController(text: 'SMA Negeri 70 Jakarta');
-  final levelController = TextEditingController(text: 'SMA');
-  final classController = TextEditingController(text: '12 IPA 1');
-  final cityController = TextEditingController(text: 'Tangerang');
+  final phoneController = TextEditingController();
+  final schoolController = TextEditingController();
+  final levelController = TextEditingController();
+  final classController = TextEditingController();
+  final cityController = TextEditingController();
 
   static const levelOptions = ['SMA', 'SMK', 'MA'];
   static final classOptions = [
@@ -18,7 +19,7 @@ class InformasiPribadiViewModel extends ChangeNotifier {
         '$grade $program'
   ];
 
-  DateTime? _birthDate = DateTime(2007, 5, 15);
+  DateTime? _birthDate;
   bool _isLoading = false;
   bool _disposed = false;
   String? _errorMessage;
@@ -28,7 +29,19 @@ class InformasiPribadiViewModel extends ChangeNotifier {
   DateTime? get birthDate => _birthDate;
 
   InformasiPribadiViewModel() {
-    birthDateController.text = _formatDate(_birthDate!);
+    final u = UserSession.instance.user;
+    if (u == null) return;
+
+    fullNameController.text = u.fullName;
+    phoneController.text = u.phone ?? '';
+    schoolController.text = u.school ?? '';
+    levelController.text = u.level ?? '';
+    classController.text = u.className ?? '';
+    cityController.text = u.city ?? '';
+    _birthDate = u.birthDate;
+    if (_birthDate != null) {
+      birthDateController.text = _formatDate(_birthDate!);
+    }
   }
 
   void setBirthDate(DateTime date) {
@@ -57,17 +70,32 @@ class InformasiPribadiViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // TODO: PUT /profile via Dio.
-      await Future.delayed(const Duration(milliseconds: 800));
+      await UserSession.instance.update({
+        'name': fullNameController.text.trim(),
+        'birth_date': _birthDate == null ? null : _isoDate(_birthDate!),
+        'phone': phoneController.text.trim(),
+        'school': schoolController.text.trim(),
+        'level': levelController.text,
+        'class_name': classController.text,
+        'city': cityController.text.trim(),
+      });
       return true;
+    } on DioException catch (e) {
+      _errorMessage = e.response?.statusCode == 422
+          ? (e.response?.data?['message'] ?? 'Data tidak valid.')
+          : 'Gagal menyimpan. Periksa koneksi internet lalu coba lagi.';
+      return false;
     } catch (_) {
-      _errorMessage = 'Gagal menyimpan. Periksa koneksi internet lalu coba lagi.';
+      _errorMessage = 'Terjadi kesalahan. Silakan coba lagi.';
       return false;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
+  String _isoDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   String _formatDate(DateTime d) {
     const months = [
