@@ -34,15 +34,22 @@ class _RiwayatViewState extends State<RiwayatView> {
   Future<void> _resumeTest() async {
     final messenger = ScaffoldMessenger.of(context);
     final riwayatVm = context.read<RiwayatViewModel>();
+
     try {
       await TestSession.instance.loadQuestions();
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Gagal memuat soal. Periksa koneksi internet lalu coba lagi.'),
-      ));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Gagal memuat soal. Periksa koneksi internet lalu coba lagi.',
+          ),
+        ),
+      );
       return;
     }
+
     if (!mounted) return;
+
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -52,15 +59,28 @@ class _RiwayatViewState extends State<RiwayatView> {
         ),
       ),
     );
+
     riwayatVm.refresh();
   }
 
+  /// Membuka hasil sesuai kartu yang dipilih atau melanjutkan tes.
   void _onCardAction(RiwayatItem item) {
     if (!item.isDone) {
       _resumeTest();
       return;
     }
+
     if (item.isDone && item.hasResultPage) {
+      final result = item.resultData;
+
+      if (result == null) {
+        _comingSoon('Data hasil tes');
+        return;
+      }
+
+      // Mengambil hasil sesuai kartu riwayat yang dipilih.
+      TestSession.instance.result = result;
+
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -70,8 +90,10 @@ class _RiwayatViewState extends State<RiwayatView> {
           ),
         ),
       );
+
       return;
     }
+
     _comingSoon('Detail hasil');
   }
 
@@ -176,7 +198,11 @@ class _RiwayatViewState extends State<RiwayatView> {
           height: 40,
           child: Tooltip(
             message: tooltip,
-            child: Icon(icon, size: size, color: LoginColors.textDark),
+            child: Icon(
+              icon,
+              size: size,
+              color: LoginColors.textDark,
+            ),
           ),
         ),
       ),
@@ -188,7 +214,12 @@ class _RiwayatViewState extends State<RiwayatView> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildChip('Semua', vm.totalCount, vm.filter == null, () => vm.setFilter(null)),
+          _buildChip(
+            'Semua',
+            vm.totalCount,
+            vm.filter == null,
+            () => vm.setFilter(null),
+          ),
           const SizedBox(width: 8),
           _buildChip(
             'Selesai',
@@ -208,7 +239,12 @@ class _RiwayatViewState extends State<RiwayatView> {
     );
   }
 
-  Widget _buildChip(String label, int count, bool selected, VoidCallback onTap) {
+  Widget _buildChip(
+    String label,
+    int count,
+    bool selected,
+    VoidCallback onTap,
+  ) {
     return Material(
       color: selected ? LoginColors.buttonDark : LoginColors.card,
       shape: const StadiumBorder(),
@@ -216,7 +252,10 @@ class _RiwayatViewState extends State<RiwayatView> {
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 4,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -225,7 +264,9 @@ class _RiwayatViewState extends State<RiwayatView> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : LoginColors.textMuted,
+                  color: selected
+                      ? Colors.white
+                      : LoginColors.textMuted,
                 ),
               ),
               const SizedBox(width: 4),
@@ -234,7 +275,9 @@ class _RiwayatViewState extends State<RiwayatView> {
                 height: 20,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? LoginColors.accent : LoginColors.iconButtonBg,
+                  color: selected
+                      ? LoginColors.accent
+                      : LoginColors.iconButtonBg,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
@@ -243,7 +286,9 @@ class _RiwayatViewState extends State<RiwayatView> {
                     fontSize: 10,
                     height: 14 / 10,
                     fontWeight: FontWeight.w700,
-                    color: selected ? LoginColors.onAccent : LoginColors.textMuted,
+                    color: selected
+                        ? LoginColors.onAccent
+                        : LoginColors.textMuted,
                   ),
                 ),
               ),
@@ -303,7 +348,11 @@ class _RiwayatViewState extends State<RiwayatView> {
                           color: LoginColors.divider,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(item.icon, size: 22, color: LoginColors.link),
+                        child: Icon(
+                          item.icon,
+                          size: 22,
+                          color: LoginColors.link,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -359,7 +408,11 @@ class _RiwayatViewState extends State<RiwayatView> {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.arrow_forward, size: 12, color: Colors.white),
+                          const Icon(
+                            Icons.arrow_forward,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                         ],
                       ),
                     ),
@@ -372,12 +425,16 @@ class _RiwayatViewState extends State<RiwayatView> {
               height: 4,
               width: double.infinity,
               alignment: Alignment.centerLeft,
-              color: item.isDone ? LoginColors.accent : LoginColors.avatarBg,
+              color: item.isDone
+                  ? LoginColors.accent
+                  : LoginColors.avatarBg,
               child: item.isDone
                   ? null
                   : FractionallySizedBox(
                       widthFactor: item.percent.clamp(0, 100) / 100,
-                      child: Container(color: LoginColors.accent),
+                      child: Container(
+                        color: LoginColors.accent,
+                      ),
                     ),
             ),
           ],
@@ -388,7 +445,10 @@ class _RiwayatViewState extends State<RiwayatView> {
 
   Widget _buildStatusBadge(RiwayatItem item) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: _statusBg,
         borderRadius: BorderRadius.circular(999),
@@ -397,7 +457,9 @@ class _RiwayatViewState extends State<RiwayatView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            item.isDone ? Icons.check_circle_rounded : Icons.timelapse_rounded,
+            item.isDone
+                ? Icons.check_circle_rounded
+                : Icons.timelapse_rounded,
             size: 11.67,
             color: LoginColors.onAccent,
           ),
@@ -446,11 +508,15 @@ class _RiwayatViewState extends State<RiwayatView> {
                       children: [
                         TextSpan(
                           text: item.detailValue,
-                          style: const TextStyle(color: LoginColors.textDark),
+                          style: const TextStyle(
+                            color: LoginColors.textDark,
+                          ),
                         ),
                         TextSpan(
                           text: ' (${item.percent}%)',
-                          style: const TextStyle(color: LoginColors.link),
+                          style: const TextStyle(
+                            color: LoginColors.link,
+                          ),
                         ),
                       ],
                     ),
@@ -465,7 +531,10 @@ class _RiwayatViewState extends State<RiwayatView> {
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 8,
+              vertical: 4,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(999),
@@ -474,7 +543,11 @@ class _RiwayatViewState extends State<RiwayatView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (item.pillIcon != null) ...[
-                  Icon(item.pillIcon, size: 12, color: LoginColors.accent),
+                  Icon(
+                    item.pillIcon,
+                    size: 12,
+                    color: LoginColors.accent,
+                  ),
                   const SizedBox(width: 4),
                 ],
                 if (item.pillPrefix != null) ...[
@@ -511,7 +584,10 @@ class _RiwayatViewState extends State<RiwayatView> {
       child: Center(
         child: Text(
           'Belum ada asesmen pada kategori ini',
-          style: GoogleFonts.plusJakartaSans(fontSize: 14, color: LoginColors.textMuted),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            color: LoginColors.textMuted,
+          ),
         ),
       ),
     );

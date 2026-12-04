@@ -1,27 +1,90 @@
 import 'package:flutter/material.dart';
 import 'soal_tes_viewmodel.dart';
 import '../services/user_session.dart';
+import '../services/test_session.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  // TODO: ganti data dummy ini dengan data dari REST API saat backend siap.
-    HomeViewModel() {
+  HomeViewModel() {
     UserSession.instance.addListener(notifyListeners);
+    loadLatestTest();
   }
 
   String get name => UserSession.instance.user?.firstName ?? '';
   String get studentInfo => UserSession.instance.user?.studentInfo ?? '';
 
   final int totalQuestions = SoalTesViewModel.questionLimit;
-    final int estimatedMinutes = SoalTesViewModel.estimatedMinutes;
-  final DateTime assessmentDate = DateTime(2024, 5, 18);
+  final int estimatedMinutes = SoalTesViewModel.estimatedMinutes;
 
-  final String lastTestTitle = 'Tes RIASEC Minat & Bakat';
-  final DateTime lastTestDate = DateTime(2024, 5, 18);
-  final int matchPercent = 98;
-  final String dominantType = 'Visual • Spasial';
+  Map<String, dynamic>? _latestResult;
+  DateTime? _lastTestDate;
+  bool _disposed = false;
+
+  // Tanggal hari ini pada bagian Asesmen Tersedia.
+  String get assessmentDateText => formatDate(DateTime.now());
+
+  // Judul tes pada kartu Riwayat Tes Terbaru.
+  String get lastTestTitle => 'Tes Minat RIASEC';
+
+  // Tanggal penyelesaian tes terakhir dari database.
+  String get lastTestDateText => formatDate(_lastTestDate);
+
+  // Persentase domain RIASEC dengan skor tertinggi.
+  int get matchPercent {
+    final domains = (_latestResult?['domains'] as List?) ?? [];
+    if (domains.isEmpty) return 0;
+
+    final topDomain = Map<String, dynamic>.from(domains.first as Map);
+    final percent = topDomain['percent'];
+
+    return percent is num
+        ? percent.round().clamp(0, 100).toInt()
+        : 0;
+  }
+
+  // Nama domain RIASEC yang paling dominan.
+  String get dominantType {
+    final domains = (_latestResult?['domains'] as List?) ?? [];
+    if (domains.isEmpty) return '-';
+
+    final topDomain = Map<String, dynamic>.from(domains.first as Map);
+    return topDomain['name']?.toString() ?? '-';
+  }
+
+  bool get hasLatestTest => _latestResult != null;
 
   int _tabIndex = 0;
   int get tabIndex => _tabIndex;
+
+  Future<void> loadLatestTest() async {
+    try {
+      final results = await TestSession.instance.loadResults();
+
+      if (_disposed) return;
+
+      if (results.isEmpty) {
+        _latestResult = null;
+        _lastTestDate = null;
+      } else {
+        // API sudah mengurutkan hasil dari yang terbaru.
+        // Beranda hanya mengambil satu hasil paling baru.
+        _latestResult = Map<String, dynamic>.from(results.first);
+
+        _lastTestDate = DateTime.tryParse(
+          _latestResult?['created_at']?.toString() ?? '',
+        )?.toLocal();
+      }
+
+      notifyListeners();
+    } catch (e) {
+      if (_disposed) return;
+
+      _latestResult = null;
+      _lastTestDate = null;
+      notifyListeners();
+
+      debugPrint('Gagal mengambil hasil tes terbaru: $e');
+    }
+  }
 
   String get greeting {
     final h = DateTime.now().hour;
@@ -32,17 +95,16 @@ class HomeViewModel extends ChangeNotifier {
             : h < 18
                 ? 'Selamat Sore'
                 : 'Selamat Malam';
+
     return '$salam, $name!';
   }
 
-  String get assessmentDateText => formatDate(assessmentDate);
-  String get lastTestDateText => formatDate(lastTestDate);
-
-    @override
-    void dispose() {
-      UserSession.instance.removeListener(notifyListeners);
-      super.dispose();
-    }
+  @override
+  void dispose() {
+    _disposed = true;
+    UserSession.instance.removeListener(notifyListeners);
+    super.dispose();
+  }
 
   void selectTab(int index) {
     if (index == _tabIndex) return;
@@ -50,11 +112,24 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  String formatDate(DateTime d) {
+  String formatDate(DateTime? date) {
+    if (date == null) return '-';
+
     const months = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 }

@@ -16,6 +16,7 @@ class DraftSummary {
     required this.updatedAt,
   });
 }
+
 class TestSession {
   TestSession._();
   static final TestSession instance = TestSession._();
@@ -64,11 +65,15 @@ class TestSession {
     draftRemaining = saved['remaining'] as int?;
   }
 
-  Future<void> saveDraft(List<int?> answers, int index, int remaining) async {
+  Future<void> saveDraft(
+    List<int?> answers,
+    int index,
+    int remaining,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _draftKey,
-          jsonEncode({
+      jsonEncode({
         'answers': answers,
         'index': index,
         'remaining': remaining,
@@ -93,14 +98,28 @@ class TestSession {
       index: index,
       answered: answered,
       updatedAt:
-          DateTime.tryParse(saved['updatedAt'] as String? ?? '') ?? DateTime.now(),
+          DateTime.tryParse(saved['updatedAt'] as String? ?? '') ??
+              DateTime.now(),
     );
   }
-  
+
+  /// Mengambil semua hasil tes RIASEC milik pengguna dari backend.
+  Future<List<Map<String, dynamic>>> loadResults() async {
+    final res = await ApiClient.create().get('/test/results');
+
+    if (res.data is! List) {
+      throw Exception('Format data riwayat tidak valid');
+    }
+
+    return (res.data as List)
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+  }
+
   Future<void> submit(List<int> answers) async {
     final res = await ApiClient.create()
         .post('/test/submit', data: {'answers': answers});
-    result = res.data;
+    result = Map<String, dynamic>.from(res.data);
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_draftKey);

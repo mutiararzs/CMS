@@ -9,19 +9,16 @@ class RiwayatItem {
   final IconData icon;
   final String title;
   final String description;
-
-  /// Kotak hasil: label kecil, nilai utama, dan persentase.
   final String detailLabel;
   final String detailValue;
   final int percent;
-
-  /// Pil putih di kanan kotak hasil. [pillPrefix] opsional (mis. "Holland:").
   final String? pillPrefix;
   final IconData? pillIcon;
   final String pillText;
-
-  /// true jika halaman detail hasil untuk tes ini sudah tersedia.
   final bool hasResultPage;
+
+  // Menyimpan data hasil dari API untuk dibuka saat kartu dipilih.
+  final Map<String, dynamic>? resultData;
 
   const RiwayatItem({
     required this.dateText,
@@ -36,42 +33,15 @@ class RiwayatItem {
     this.pillIcon,
     required this.pillText,
     this.hasResultPage = false,
+    this.resultData,
   });
 
   bool get isDone => status == RiwayatStatus.selesai;
 }
 
 class RiwayatViewModel extends ChangeNotifier {
-  // TODO: ganti data dummy ini dengan data dari REST API saat backend siap.
-  final List<RiwayatItem> _doneItems = const [
-    RiwayatItem(
-      dateText: '18 Mei 2024',
-      status: RiwayatStatus.selesai,
-      icon: Icons.explore_outlined,
-      title: 'Tes Minat RIASEC & Bakat',
-      description: 'Pemetaan karir dan preferensi lingkungan\nkerja',
-      detailLabel: 'Hasil Dominan',
-      detailValue: 'Investigative',
-      percent: 92,
-      pillPrefix: 'Holland:',
-      pillText: 'IRE',
-      hasResultPage: true,
-    ),
-    RiwayatItem(
-      dateText: '10 Januari 2024',
-      status: RiwayatStatus.selesai,
-      icon: Icons.lightbulb_outline_rounded,
-      title: 'Tes Kecerdasan Majemuk',
-      description: 'Analisis 8 Spektrum Inteligensi Gardner',
-      detailLabel: 'Inteligensi Tertinggi',
-      detailValue: 'Logis-Matematik',
-      percent: 88,
-      pillIcon: Icons.psychology_outlined,
-      pillText: 'Analitis',
-    ),
-  ];
+  List<RiwayatItem> _doneItems = [];
 
-  /// Tes yang sedang dikerjakan, dibaca dari draft di perangkat.
   RiwayatItem? _inProgress;
 
   List<RiwayatItem> get _items => [
@@ -80,33 +50,103 @@ class RiwayatViewModel extends ChangeNotifier {
       ];
 
   static const _months = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   bool _disposed = false;
+  RiwayatStatus? _filter;
 
-  /// Muat ulang status tes yang sedang berjalan.
+  RiwayatStatus? get filter => _filter;
+  int get totalCount => _items.length;
+  int get doneCount => _items.where((e) => e.isDone).length;
+  int get inProgressCount => totalCount - doneCount;
+
+  List<RiwayatItem> get visibleItems => _filter == null
+      ? _items
+      : _items.where((e) => e.status == _filter).toList();
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return '-';
+
+    return '${date.day} ${_months[date.month - 1]} ${date.year}';
+  }
+
   Future<void> refresh() async {
-    final d = await TestSession.instance.loadDraftSummary();
-    if (d == null) {
-      _inProgress = null;
-    } else {
-      final current = (d.index + 1).clamp(1, d.total);
-      _inProgress = RiwayatItem(
-        dateText:
-            '${d.updatedAt.day} ${_months[d.updatedAt.month - 1]} ${d.updatedAt.year}',
-        status: RiwayatStatus.dalamProses,
-        icon: Icons.explore_outlined,
-        title: 'Tes Minat RIASEC & Bakat',
-        description: 'Pemetaan karir dan preferensi lingkungan\nkerja',
-        detailLabel: 'Progres Pengerjaan',
-        detailValue: 'Soal $current dari ${d.total}',
-        percent: (current * 100 / d.total).round(),
-        pillIcon: Icons.timelapse_rounded,
-        pillText: 'Belum selesai',
-      );
+    // Ambil hasil tes yang benar-benar tersimpan di backend.
+    try {
+      final results = await TestSession.instance.loadResults();
+
+      _doneItems = results.map((result) {
+        final createdAt = DateTime.tryParse(
+          result['created_at']?.toString() ?? '',
+        )?.toLocal();
+
+        final domains = (result['domains'] as List?) ?? [];
+        final topDomain = domains.isNotEmpty
+            ? Map<String, dynamic>.from(domains.first as Map)
+            : <String, dynamic>{};
+
+        final rawPercent = topDomain['percent'];
+        final percent = rawPercent is num
+            ? rawPercent.round().clamp(0, 100)
+            : 0;
+
+        return RiwayatItem(
+          dateText: _formatDate(createdAt),
+          status: RiwayatStatus.selesai,
+          icon: Icons.explore_outlined,
+          title: 'Tes Minat RIASEC',
+          description: 'Pemetaan minat dan preferensi karier',
+          detailLabel: 'Hasil Dominan',
+          detailValue: topDomain['name']?.toString() ?? '-',
+          percent: percent,
+          pillPrefix: 'Holland:',
+          pillText: result['holland_code']?.toString() ?? '-',
+          hasResultPage: true,
+          resultData: result,
+        );
+      }).toList();
+    } catch (_) {
+      // Jika API gagal, jangan menghapus data yang sudah berhasil dimuat.
     }
+
+    // Draft tetap menggunakan penyimpanan lokal seperti sebelumnya.
+    try {
+      final d = await TestSession.instance.loadDraftSummary();
+
+      if (d == null) {
+        _inProgress = null;
+      } else {
+        final current = (d.index + 1).clamp(1, d.total);
+
+        _inProgress = RiwayatItem(
+          dateText: _formatDate(d.updatedAt),
+          status: RiwayatStatus.dalamProses,
+          icon: Icons.explore_outlined,
+          title: 'Tes Minat RIASEC',
+          description: 'Pemetaan minat dan preferensi karier',
+          detailLabel: 'Progres Pengerjaan',
+          detailValue: 'Soal $current dari ${d.total}',
+          percent: (current * 100 / d.total).round(),
+          pillIcon: Icons.timelapse_rounded,
+          pillText: 'Belum selesai',
+        );
+      }
+    } catch (_) {
+      _inProgress = null;
+    }
+
     if (_disposed) return;
     notifyListeners();
   }
@@ -116,16 +156,6 @@ class RiwayatViewModel extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
-
-  RiwayatStatus? _filter; // null = Semua
-
-  RiwayatStatus? get filter => _filter;
-  int get totalCount => _items.length;
-  int get doneCount => _items.where((e) => e.isDone).length;
-  int get inProgressCount => totalCount - doneCount;
-
-  List<RiwayatItem> get visibleItems =>
-      _filter == null ? _items : _items.where((e) => e.status == _filter).toList();
 
   void setFilter(RiwayatStatus? value) {
     if (value == _filter) return;

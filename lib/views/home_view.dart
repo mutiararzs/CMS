@@ -39,20 +39,21 @@ class _HomeViewState extends State<HomeView> {
                   child: vm.tabIndex == 1
                       ? RiwayatView(onBack: () => vm.selectTab(0))
                       : vm.tabIndex == 2
-                      ? const ProfilView()
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildProfileRow(vm),
-                              const SizedBox(height: 24),
-                              _buildAssessmentCard(vm),
-                              const SizedBox(height: 24),
-                              _buildHistory(vm),
-                            ],
-                          ),
-                        ),
+                          ? const ProfilView()
+                          : SingleChildScrollView(
+                              padding:
+                                  const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildProfileRow(vm),
+                                  const SizedBox(height: 24),
+                                  _buildAssessmentCard(vm),
+                                  const SizedBox(height: 24),
+                                  _buildHistory(vm),
+                                ],
+                              ),
+                            ),
                 ),
               ],
             ),
@@ -100,7 +101,11 @@ class _HomeViewState extends State<HomeView> {
                 color: LoginColors.avatarBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person, size: 32, color: LoginColors.link),
+              child: const Icon(
+                Icons.person,
+                size: 32,
+                color: LoginColors.link,
+              ),
             ),
             Positioned(
               right: -2,
@@ -111,9 +116,16 @@ class _HomeViewState extends State<HomeView> {
                 decoration: BoxDecoration(
                   color: LoginColors.accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: LoginColors.background, width: 1.5),
+                  border: Border.all(
+                    color: LoginColors.background,
+                    width: 1.5,
+                  ),
                 ),
-                child: const Icon(Icons.check, size: 10, color: Colors.white),
+                child: const Icon(
+                  Icons.check,
+                  size: 10,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -184,12 +196,14 @@ class _HomeViewState extends State<HomeView> {
         padding: const EdgeInsets.all(24),
         child: Stack(
           children: [
-            // Lingkaran cahaya biru di pojok kanan atas
             Positioned(
               top: -48,
               right: -48,
               child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+                imageFilter: ImageFilter.blur(
+                  sigmaX: 40,
+                  sigmaY: 40,
+                ),
                 child: Container(
                   width: 176,
                   height: 176,
@@ -215,7 +229,10 @@ class _HomeViewState extends State<HomeView> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: LoginColors.accent.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(999),
@@ -246,9 +263,8 @@ class _HomeViewState extends State<HomeView> {
                     Text(
                       vm.assessmentDateText,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        height: 14 / 10,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                         color: LoginColors.slate,
                       ),
                     ),
@@ -266,7 +282,8 @@ class _HomeViewState extends State<HomeView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Temukan potensi karier masa depan dan jurusan\nkuliah terbaik sesuai profil unikmu.',
+                  'Temukan potensi karier masa depan dan jurusan\n'
+                  'kuliah terbaik sesuai profil unikmu.',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     height: 18 / 12,
@@ -276,10 +293,16 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _buildMeta(Icons.help_outline_rounded, '${vm.totalQuestions} Soal'),
+                    _buildMeta(
+                      Icons.help_outline_rounded,
+                      '${vm.totalQuestions} Soal',
+                    ),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('•', style: TextStyle(color: LoginColors.slate)),
+                      child: Text(
+                        '•',
+                        style: TextStyle(color: LoginColors.slate),
+                      ),
                     ),
                     Flexible(
                       child: _buildMeta(
@@ -321,7 +344,11 @@ class _HomeViewState extends State<HomeView> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward, size: 14, color: LoginColors.onAccent),
+                        const Icon(
+                          Icons.arrow_forward,
+                          size: 14,
+                          color: LoginColors.onAccent,
+                        ),
                       ],
                     ),
                   ),
@@ -371,136 +398,158 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: LoginColors.card,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: const BoxDecoration(
-                      color: LoginColors.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.psychology_alt_outlined,
-                      size: 20,
-                      color: LoginColors.link,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          vm.lastTestTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: LoginColors.textDark,
-                          ),
-                        ),
-                        Text(
-                          'Selesai pada ${vm.lastTestDateText}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            height: 18 / 12,
-                            color: LoginColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: LoginColors.divider,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${vm.matchPercent}% Cocok',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        height: 14 / 10,
-                        fontWeight: FontWeight.w700,
-                        color: LoginColors.buttonDark,
+        if (!vm.hasLatestTest)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: LoginColors.card,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Text(
+              'Belum ada tes yang diselesaikan.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                color: LoginColors.textMuted,
+              ),
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: LoginColors.card,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: LoginColors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.psychology_alt_outlined,
+                        size: 20,
+                        color: LoginColors.link,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: LoginColors.background,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                    const SizedBox(width: 16),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Tipe Dominan',
+                            vm.lastTestTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              height: 14 / 10,
-                              fontWeight: FontWeight.w700,
-                              color: LoginColors.textMuted,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: LoginColors.textDark,
                             ),
                           ),
                           Text(
-                            vm.dominantType,
+                            'Selesai pada ${vm.lastTestDateText}',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: LoginColors.link,
+                              fontSize: 12,
+                              height: 18 / 12,
+                              color: LoginColors.textMuted,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Container(
-                        width: 96,
-                        height: 8,
-                        alignment: Alignment.centerLeft,
-                        decoration: BoxDecoration(
-                          color: LoginColors.avatarBg,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: FractionallySizedBox(
-                          widthFactor: vm.matchPercent.clamp(0, 100) / 100,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: LoginColors.accent,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                          ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: LoginColors.divider,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${vm.matchPercent}% Cocok',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
+                          height: 14 / 10,
+                          fontWeight: FontWeight.w700,
+                          color: LoginColors.buttonDark,
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: LoginColors.background,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Tipe Dominan',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                height: 14 / 10,
+                                fontWeight: FontWeight.w700,
+                                color: LoginColors.textMuted,
+                              ),
+                            ),
+                            Text(
+                              vm.dominantType,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: LoginColors.link,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Container(
+                          width: 96,
+                          height: 8,
+                          alignment: Alignment.centerLeft,
+                          decoration: BoxDecoration(
+                            color: LoginColors.avatarBg,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: FractionallySizedBox(
+                            widthFactor:
+                                vm.matchPercent.clamp(0, 100) / 100,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: LoginColors.accent,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -516,7 +565,9 @@ class _HomeViewState extends State<HomeView> {
       decoration: BoxDecoration(
         color: LoginColors.background,
         border: Border(
-          top: BorderSide(color: LoginColors.divider.withValues(alpha: 0.6)),
+          top: BorderSide(
+            color: LoginColors.divider.withValues(alpha: 0.6),
+          ),
         ),
       ),
       child: SafeArea(
@@ -547,6 +598,7 @@ class _HomeViewState extends State<HomeView> {
     required VoidCallback onTap,
   }) {
     final color = selected ? LoginColors.link : LoginColors.textMuted;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -559,7 +611,9 @@ class _HomeViewState extends State<HomeView> {
               width: 40,
               height: 28,
               decoration: BoxDecoration(
-                color: selected ? LoginColors.divider : Colors.transparent,
+                color: selected
+                    ? LoginColors.divider
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Icon(icon, size: 20, color: color),

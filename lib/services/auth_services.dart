@@ -26,35 +26,45 @@ class AuthService {
     await prefs.setString('token', token);
   }
 
-  /// Mengembalikan true jika login berhasil.
-  /// Error jaringan/server dilempar ke pemanggil (ditangkap di LoginViewModel).
+  /// Login menggunakan backend Laravel.
   Future<bool> login(LoginRequest request) async {
     if (useDummy) {
       await Future.delayed(const Duration(milliseconds: 800));
       return true;
     }
 
-    final res = await _dio.post('/login', data: request.toJson());
+    final res = await _dio.post(
+      '/login',
+      data: request.toJson(),
+    );
+
     if (res.statusCode == 200) {
       await _saveToken(res.data['token']);
+      UserSession.instance.setUser(res.data['user']);
       return true;
     }
+
     return false;
   }
 
-  /// Mengembalikan true jika pendaftaran berhasil.
+  /// Register menggunakan backend Laravel.
   Future<bool> register(RegisterRequest request) async {
     if (useDummy) {
       await Future.delayed(const Duration(milliseconds: 800));
       return true;
     }
 
-    final res = await _dio.post('/register', data: request.toJson());
+    final res = await _dio.post(
+      '/register',
+      data: request.toJson(),
+    );
+
     if (res.statusCode == 200 || res.statusCode == 201) {
       await _saveToken(res.data['token']);
       UserSession.instance.setUser(res.data['user']);
       return true;
     }
+
     return false;
   }
 
