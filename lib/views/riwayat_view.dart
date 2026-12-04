@@ -6,6 +6,9 @@ import '../utils/login_colors.dart';
 import '../viewmodels/hasil_tes_viewmodel.dart';
 import '../viewmodels/riwayat_viewmodel.dart';
 import 'hasil_tes_view.dart';
+import '../services/test_session.dart';
+import '../viewmodels/soal_tes_viewmodel.dart';
+import 'soal_tes_view.dart';
 
 /// Isi tab "Riwayat". Ditampilkan di dalam HomeView (tanpa Scaffold sendiri).
 class RiwayatView extends StatefulWidget {
@@ -20,7 +23,43 @@ class RiwayatView extends StatefulWidget {
 class _RiwayatViewState extends State<RiwayatView> {
   static const _statusBg = Color(0xFFCAE6FF);
 
+  @override
+  void initState() {
+    super.initState();
+    context.read<RiwayatViewModel>().refresh();
+  }
+
+  /// Lanjutkan tes: muat soal + draft (posisi soal, jawaban, sisa waktu),
+  /// lalu buka kembali di soal terakhir yang dikerjakan.
+  Future<void> _resumeTest() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final riwayatVm = context.read<RiwayatViewModel>();
+    try {
+      await TestSession.instance.loadQuestions();
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Gagal memuat soal. Periksa koneksi internet lalu coba lagi.'),
+      ));
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => SoalTesViewModel(),
+          child: const SoalTesView(),
+        ),
+      ),
+    );
+    riwayatVm.refresh();
+  }
+
   void _onCardAction(RiwayatItem item) {
+    if (!item.isDone) {
+      _resumeTest();
+      return;
+    }
     if (item.isDone && item.hasResultPage) {
       Navigator.push(
         context,
@@ -33,7 +72,7 @@ class _RiwayatViewState extends State<RiwayatView> {
       );
       return;
     }
-    _comingSoon(item.isDone ? 'Detail hasil' : 'Lanjutkan tes');
+    _comingSoon('Detail hasil');
   }
 
   void _comingSoon(String feature) {

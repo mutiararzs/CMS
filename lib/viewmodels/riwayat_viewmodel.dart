@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/test_session.dart';
 
 enum RiwayatStatus { selesai, dalamProses }
 
@@ -42,7 +43,7 @@ class RiwayatItem {
 
 class RiwayatViewModel extends ChangeNotifier {
   // TODO: ganti data dummy ini dengan data dari REST API saat backend siap.
-  final List<RiwayatItem> _items = const [
+  final List<RiwayatItem> _doneItems = const [
     RiwayatItem(
       dateText: '18 Mei 2024',
       status: RiwayatStatus.selesai,
@@ -68,20 +69,53 @@ class RiwayatViewModel extends ChangeNotifier {
       pillIcon: Icons.psychology_outlined,
       pillText: 'Analitis',
     ),
-    // Contoh item "Dalam Proses" (tidak ada di desain, hanya untuk filter).
-    RiwayatItem(
-      dateText: '2 Juni 2024',
-      status: RiwayatStatus.dalamProses,
-      icon: Icons.work_outline_rounded,
-      title: 'Tes Nilai Kerja',
-      description: 'Preferensi nilai dan motivasi dalam berkarier',
-      detailLabel: 'Progres Pengerjaan',
-      detailValue: 'Soal 18 dari 40',
-      percent: 45,
-      pillIcon: Icons.timelapse_rounded,
-      pillText: 'Belum selesai',
-    ),
   ];
+
+  /// Tes yang sedang dikerjakan, dibaca dari draft di perangkat.
+  RiwayatItem? _inProgress;
+
+  List<RiwayatItem> get _items => [
+        ..._doneItems,
+        if (_inProgress != null) _inProgress!,
+      ];
+
+  static const _months = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
+
+  bool _disposed = false;
+
+  /// Muat ulang status tes yang sedang berjalan.
+  Future<void> refresh() async {
+    final d = await TestSession.instance.loadDraftSummary();
+    if (d == null) {
+      _inProgress = null;
+    } else {
+      final current = (d.index + 1).clamp(1, d.total);
+      _inProgress = RiwayatItem(
+        dateText:
+            '${d.updatedAt.day} ${_months[d.updatedAt.month - 1]} ${d.updatedAt.year}',
+        status: RiwayatStatus.dalamProses,
+        icon: Icons.explore_outlined,
+        title: 'Tes Minat RIASEC & Bakat',
+        description: 'Pemetaan karir dan preferensi lingkungan\nkerja',
+        detailLabel: 'Progres Pengerjaan',
+        detailValue: 'Soal $current dari ${d.total}',
+        percent: (current * 100 / d.total).round(),
+        pillIcon: Icons.timelapse_rounded,
+        pillText: 'Belum selesai',
+      );
+    }
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   RiwayatStatus? _filter; // null = Semua
 

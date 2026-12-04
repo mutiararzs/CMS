@@ -3,6 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'user_session.dart';
 
+class DraftSummary {
+  final int total;
+  final int index;
+  final int answered;
+  final DateTime updatedAt;
+
+  const DraftSummary({
+    required this.total,
+    required this.index,
+    required this.answered,
+    required this.updatedAt,
+  });
+}
 class TestSession {
   TestSession._();
   static final TestSession instance = TestSession._();
@@ -55,10 +68,35 @@ class TestSession {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _draftKey,
-      jsonEncode({'answers': answers, 'index': index, 'remaining': remaining}),
+          jsonEncode({
+        'answers': answers,
+        'index': index,
+        'remaining': remaining,
+        'updatedAt': DateTime.now().toIso8601String(),
+      }),
     );
   }
 
+  Future<DraftSummary?> loadDraftSummary() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_draftKey);
+    if (raw == null) return null;
+
+    final saved = jsonDecode(raw);
+    final answers = saved['answers'] as List;
+    final index = saved['index'] as int;
+    final answered = answers.where((a) => a != null).length;
+    if (answered == 0 && index == 0) return null;
+
+    return DraftSummary(
+      total: answers.length,
+      index: index,
+      answered: answered,
+      updatedAt:
+          DateTime.tryParse(saved['updatedAt'] as String? ?? '') ?? DateTime.now(),
+    );
+  }
+  
   Future<void> submit(List<int> answers) async {
     final res = await ApiClient.create()
         .post('/test/submit', data: {'answers': answers});
