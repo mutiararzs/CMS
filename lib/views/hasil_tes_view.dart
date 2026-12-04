@@ -7,8 +7,7 @@ import '../widgets/app_logo.dart';
 import '../viewmodels/hasil_tes_viewmodel.dart';
 
 class HasilTesView extends StatelessWidget {
-  /// true jika dibuka dari tab Riwayat: app bar berisi tombol kembali
-  /// dengan judul "Riwayat Hasil", tanpa bottom nav.
+  
   final bool fromHistory;
 
   const HasilTesView({super.key, this.fromHistory = false});
@@ -20,12 +19,6 @@ class HasilTesView extends StatelessWidget {
   static const _careerIconFg = Color(0xFF001E30);
   static const _majorIconBg = Color(0xFF8CCDFF);
   static const _majorIconFg = Color(0xFF004465);
-
-  void _comingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature belum tersedia')),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +234,7 @@ class HasilTesView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'TIPE DOMINAN ANDA',
+                  'KODE HOLLAND',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     height: 14 / 10,
@@ -288,7 +281,7 @@ class HasilTesView extends StatelessWidget {
                   size: 18, color: LoginColors.link),
               const SizedBox(width: 4),
               Text(
-                'INTERPRETASI PSIKOMETRIK',
+                'PROFIL MINAT TERATAS',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   height: 14 / 10,
@@ -299,24 +292,6 @@ class HasilTesView extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            vm.profileTitle,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: LoginColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            vm.profileDescription,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              height: 22.75 / 14,
-              color: LoginColors.textMuted,
-            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -411,7 +386,7 @@ class HasilTesView extends StatelessWidget {
             icon: Icons.work_outline_rounded,
             iconBg: _careerIconBg,
             iconFg: _careerIconFg,
-            title: 'Top Karir Rekomendasi',
+            title: 'Top Profesi Rekomendasi',
             subtitle: 'Kesesuaian jalur profesional masa depan',
             trailing: const Icon(Icons.trending_up_rounded,
                 size: 18, color: LoginColors.textMuted),
@@ -545,59 +520,52 @@ class HasilTesView extends StatelessWidget {
     return Material(
       color: LoginColors.background,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _comingSoon(context, 'Detail jurusan'),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: LoginColors.divider,
-                  shape: BoxShape.circle,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: LoginColors.divider,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                rank.toString().padLeft(2, '0'),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: LoginColors.textDark,
                 ),
-                child: Text(
-                  rank.toString().padLeft(2, '0'),
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: LoginColors.textDark,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    m.title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: LoginColors.textDark,
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      m.title,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: LoginColors.textDark,
-                      ),
+                  Text(
+                    m.faculty,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      height: 18 / 12,
+                      color: LoginColors.textMuted,
                     ),
-                    Text(
-                      m.faculty,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        height: 18 / 12,
-                        color: LoginColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 10, color: LoginColors.link),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
