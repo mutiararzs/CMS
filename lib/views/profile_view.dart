@@ -8,8 +8,10 @@ import '../utils/login_colors.dart';
 import '../widgets/app_logo.dart';
 import '../viewmodels/infoprib_viewmodel.dart';
 import '../viewmodels/profile_viewmodel.dart';
+import '../viewmodels/ubah_sandi_viewmodel.dart';
 import 'infoprib_view.dart';
 import 'login_view.dart';
+import 'ubah_sandi_view.dart';
 
 /// Isi tab "Profil". Ditampilkan di dalam HomeView (tanpa Scaffold sendiri).
 class ProfilView extends StatefulWidget {
@@ -46,7 +48,10 @@ class _ProfilViewState extends State<ProfilView> {
         ),
         content: Text(
           'Kamu perlu masuk lagi untuk melanjutkan asesmen.',
-          style: GoogleFonts.plusJakartaSans(fontSize: 14, color: LoginColors.textMuted),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            color: LoginColors.textMuted,
+          ),
         ),
         actions: [
           TextButton(
@@ -55,11 +60,15 @@ class _ProfilViewState extends State<ProfilView> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluar', style: TextStyle(color: _logoutText)),
+            child: const Text(
+              'Keluar',
+              style: TextStyle(color: _logoutText),
+            ),
           ),
         ],
       ),
     );
+
     if (ok != true || !mounted) return;
 
     // TODO: hapus token/sesi login saat backend siap.
@@ -128,7 +137,11 @@ class _ProfilViewState extends State<ProfilView> {
                 color: LoginColors.avatarBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person, size: 18, color: LoginColors.link),
+              child: const Icon(
+                Icons.person,
+                size: 18,
+                color: LoginColors.link,
+              ),
             ),
           ],
         ),
@@ -250,7 +263,11 @@ class _ProfilViewState extends State<ProfilView> {
                 color: LoginColors.avatarBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person, size: 64, color: LoginColors.link),
+              child: const Icon(
+                Icons.person,
+                size: 64,
+                color: LoginColors.link,
+              ),
             ),
           ),
           Positioned(
@@ -267,7 +284,11 @@ class _ProfilViewState extends State<ProfilView> {
                 child: const SizedBox(
                   width: 28,
                   height: 28,
-                  child: Icon(Icons.photo_camera_outlined, size: 14, color: Colors.white),
+                  child: Icon(
+                    Icons.photo_camera_outlined,
+                    size: 14,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -285,7 +306,10 @@ class _ProfilViewState extends State<ProfilView> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -320,7 +344,11 @@ class _ProfilViewState extends State<ProfilView> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.history_rounded, size: 16, color: LoginColors.link),
+                    const Icon(
+                      Icons.history_rounded,
+                      size: 16,
+                      color: LoginColors.link,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Tes Terakhir Diambil',
@@ -333,7 +361,10 @@ class _ProfilViewState extends State<ProfilView> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: LoginColors.divider,
                     borderRadius: BorderRadius.circular(999),
@@ -449,7 +480,10 @@ class _ProfilViewState extends State<ProfilView> {
               customBorder: const StadiumBorder(),
               onTap: () => _comingSoon('Ringkasan hasil'),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -462,7 +496,11 @@ class _ProfilViewState extends State<ProfilView> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward, size: 12, color: LoginColors.textDark),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 12,
+                      color: LoginColors.textDark,
+                    ),
                   ],
                 ),
               ),
@@ -518,7 +556,15 @@ class _ProfilViewState extends State<ProfilView> {
             top: Radius.circular(8),
             bottom: Radius.circular(24),
           ),
-          onTap: () => _comingSoon('Keamanan akun'),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ChangeNotifierProvider(
+                create: (_) => UbahSandiViewModel(),
+                child: const UbahSandiView(),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -548,7 +594,11 @@ class _ProfilViewState extends State<ProfilView> {
                   color: LoginColors.iconButtonBg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 16, color: LoginColors.textDark),
+                child: Icon(
+                  icon,
+                  size: 16,
+                  color: LoginColors.textDark,
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -605,7 +655,11 @@ class _ProfilViewState extends State<ProfilView> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.logout_rounded, size: 15, color: _logoutText),
+                      const Icon(
+                        Icons.logout_rounded,
+                        size: 15,
+                        color: _logoutText,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Keluar dari Akun',
