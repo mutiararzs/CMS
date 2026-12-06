@@ -6,11 +6,16 @@ import 'package:provider/provider.dart';
 
 import '../utils/login_colors.dart';
 import '../widgets/app_logo.dart';
+import '../services/test_session.dart';
+import '../viewmodels/hasil_tes_viewmodel.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../viewmodels/informasi_tes_viewmodel.dart';
+import '../viewmodels/soal_tes_viewmodel.dart';
+import 'hasil_tes_view.dart';
 import 'informasi_tes_view.dart';
 import 'profile_view.dart';
 import 'riwayat_view.dart';
+import 'soal_tes_view.dart';
 import '../viewmodels/notif_viewmodel.dart';
 import 'notif_view.dart';
 
@@ -22,6 +27,67 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  bool _wasCurrent = true;
+
+  // Muat ulang kartu riwayat setiap kali Beranda kembali tampil di atas
+  // (misalnya setelah tes selesai atau ditutup di tengah jalan).
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (isCurrent && !_wasCurrent) {
+      context.read<HomeViewModel>().loadLatestTest();
+    }
+    _wasCurrent = isCurrent;
+  }
+
+  /// Kartu Riwayat Tes Terbaru:
+  /// - ada tes yang belum selesai: lanjutkan di soal terakhir.
+  /// - tes sudah selesai: buka hasil tes terakhir.
+  Future<void> _openLatest(HomeViewModel vm) async {
+    if (vm.hasUnfinishedTest) {
+      final messenger = ScaffoldMessenger.of(context);
+
+      try {
+        await TestSession.instance.loadQuestions();
+      } catch (_) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Gagal memuat soal. Periksa koneksi internet lalu coba lagi.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChangeNotifierProvider(
+            create: (_) => SoalTesViewModel(),
+            child: const SoalTesView(),
+          ),
+        ),
+      );
+      return;
+    }
+
+    TestSession.instance.result = vm.latestResult;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => HasilTesViewModel(),
+          child: const HasilTesView(fromHistory: true),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
@@ -398,7 +464,7 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
         const SizedBox(height: 8),
-        if (!vm.hasLatestTest)
+        if (!vm.hasHistory)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
@@ -407,7 +473,7 @@ class _HomeViewState extends State<HomeView> {
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
-              'Belum ada tes yang diselesaikan.',
+              'Anda belum mengerjakan tes.',
               textAlign: TextAlign.center,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
@@ -416,138 +482,177 @@ class _HomeViewState extends State<HomeView> {
             ),
           )
         else
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: LoginColors.card,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: LoginColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.psychology_alt_outlined,
-                        size: 20,
-                        color: LoginColors.link,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            vm.lastTestTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: LoginColors.textDark,
-                            ),
-                          ),
-                          Text(
-                            'Selesai pada ${vm.lastTestDateText}',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              height: 18 / 12,
-                              color: LoginColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: LoginColors.divider,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${vm.matchPercent}% Cocok',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          height: 14 / 10,
-                          fontWeight: FontWeight.w700,
-                          color: LoginColors.buttonDark,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _openLatest(vm),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: LoginColors.card,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: LoginColors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.psychology_alt_outlined,
+                          size: 20,
+                          color: LoginColors.link,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: LoginColors.background,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      const SizedBox(width: 16),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tipe Dominan',
+                              vm.lastTestTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                height: 14 / 10,
-                                fontWeight: FontWeight.w700,
-                                color: LoginColors.textMuted,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: LoginColors.textDark,
                               ),
                             ),
                             Text(
-                              vm.dominantType,
+                              vm.cardSubtitle,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: LoginColors.link,
+                                fontSize: 12,
+                                height: 18 / 12,
+                                color: LoginColors.textMuted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: Container(
-                          width: 96,
-                          height: 8,
-                          alignment: Alignment.centerLeft,
-                          decoration: BoxDecoration(
-                            color: LoginColors.avatarBg,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: FractionallySizedBox(
-                            widthFactor:
-                                vm.matchPercent.clamp(0, 100) / 100,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: LoginColors.accent,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LoginColors.divider,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          vm.cardBadge,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            height: 14 / 10,
+                            fontWeight: FontWeight.w700,
+                            color: LoginColors.buttonDark,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: LoginColors.background,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                vm.cardDetailLabel,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  height: 14 / 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: LoginColors.textMuted,
+                                ),
+                              ),
+                              Text(
+                                vm.cardDetailValue,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: LoginColors.link,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: Container(
+                            width: 96,
+                            height: 8,
+                            alignment: Alignment.centerLeft,
+                            decoration: BoxDecoration(
+                              color: LoginColors.avatarBg,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: FractionallySizedBox(
+                              widthFactor:
+                                  vm.cardPercent.clamp(0, 100) / 100,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: LoginColors.accent,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: () => _openLatest(vm),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: LoginColors.buttonDark,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            vm.hasUnfinishedTest
+                                ? 'Lanjutkan Tes'
+                                : 'Lihat Hasil',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
       ],

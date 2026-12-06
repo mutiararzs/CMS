@@ -19,6 +19,12 @@ class HomeViewModel extends ChangeNotifier {
   DateTime? _lastTestDate;
   bool _disposed = false;
 
+  // Tes yang belum selesai (dari simpanan lokal): nomor soal terakhir yang
+  // dibuka dan jumlah soal. _draftCurrent = 0 berarti tidak ada tes yang
+  // belum selesai.
+  int _draftCurrent = 0;
+  int _draftTotal = 0;
+
   // Tanggal hari ini pada bagian Asesmen Tersedia.
   String get assessmentDateText => formatDate(DateTime.now());
 
@@ -51,6 +57,31 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   bool get hasLatestTest => _latestResult != null;
+  Map<String, dynamic>? get latestResult => _latestResult;
+
+  bool get hasUnfinishedTest => _draftCurrent > 0;
+
+  // Kartu riwayat tampil jika ada hasil tes atau tes yang belum selesai.
+  bool get hasHistory => hasLatestTest || hasUnfinishedTest;
+
+  // Isi kartu riwayat: tes yang belum selesai didahulukan dari hasil lama.
+  String get cardSubtitle => hasUnfinishedTest
+      ? 'Belum selesai'
+      : 'Selesai pada $lastTestDateText';
+
+  String get cardBadge =>
+      hasUnfinishedTest ? 'Dalam Proses' : '$matchPercent% Cocok';
+
+  String get cardDetailLabel =>
+      hasUnfinishedTest ? 'Progres Pengerjaan' : 'Tipe Dominan';
+
+  String get cardDetailValue => hasUnfinishedTest
+      ? 'Soal $_draftCurrent dari $_draftTotal'
+      : dominantType;
+
+  int get cardPercent => hasUnfinishedTest
+      ? (_draftCurrent * 100 / _draftTotal).round()
+      : matchPercent;
 
   int _tabIndex = 0;
   int get tabIndex => _tabIndex;
@@ -73,17 +104,29 @@ class HomeViewModel extends ChangeNotifier {
           _latestResult?['created_at']?.toString() ?? '',
         )?.toLocal();
       }
-
-      notifyListeners();
     } catch (e) {
-      if (_disposed) return;
-
-      _latestResult = null;
-      _lastTestDate = null;
-      notifyListeners();
-
+      // Jika API gagal, data yang sudah dimuat sebelumnya dipertahankan.
       debugPrint('Gagal mengambil hasil tes terbaru: $e');
     }
+
+    // Tes yang belum selesai (draft lokal).
+    try {
+      final d = await TestSession.instance.loadDraftSummary();
+
+      if (d == null) {
+        _draftCurrent = 0;
+        _draftTotal = 0;
+      } else {
+        _draftTotal = d.total;
+        _draftCurrent = (d.index + 1).clamp(1, d.total).toInt();
+      }
+    } catch (_) {
+      _draftCurrent = 0;
+      _draftTotal = 0;
+    }
+
+    if (_disposed) return;
+    notifyListeners();
   }
 
   String get greeting {
