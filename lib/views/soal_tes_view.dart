@@ -46,6 +46,45 @@ class SoalTesView extends StatelessWidget {
     return res ?? false;
   }
 
+  // ===== Waktu habis =====
+  Future<void> _showTimeUp(BuildContext context) async {
+    final vm = context.read<SoalTesViewModel>();
+    final mulaiKembali = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: const Text('Waktu habis'),
+          content: Text(
+              'Waktu pengerjaan ${SoalTesViewModel.estimatedMinutes} menit '
+              'sudah habis. Pilih ingin kembali ke beranda atau mengerjakan '
+              'ulang dari soal nomor 1.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Kembali ke Beranda'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Mulai Kembali'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (mulaiKembali == true) {
+      vm.restart();
+    } else {
+      vm.resetAfterTimeUp();
+      if (context.mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    }
+  }
+  // ===== Akhir waktu habis =====
+
   Future<void> _onNext(BuildContext context) async {
     final vm = context.read<SoalTesViewModel>();
     if (!vm.isLast) {
@@ -78,6 +117,15 @@ class SoalTesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SoalTesViewModel>();
+
+    // ===== Waktu habis =====
+    if (vm.shouldShowTimeUp) {
+      vm.markTimeUpShown();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) _showTimeUp(context);
+      });
+    }
+    // ===== Akhir waktu habis =====
 
     return PopScope(
       canPop: false,

@@ -126,6 +126,42 @@ class SoalTesViewModel extends ChangeNotifier {
     }
   }
 
+  // ===== Waktu habis =====
+  bool _timeUpShown = false;
+
+  /// true sekali saja saat waktu habis, supaya popup tidak muncul berulang.
+  bool get shouldShowTimeUp => isTimeUp && !_timeUpShown;
+
+  void markTimeUpShown() => _timeUpShown = true;
+
+  /// Pilihan "Mulai Kembali": kosongkan jawaban, kembali ke soal 1, waktu penuh.
+  void restart() {
+    _timer?.cancel();
+    _answers.fillRange(0, _answers.length, null);
+    _index = 0;
+    _remaining = totalSeconds;
+    _timeUpShown = false;
+    _errorMessage = null;
+    _saveDraft();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (_remaining > 0) _remaining--;
+      if (_remaining == 0) t.cancel();
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  /// Pilihan "Kembali ke Beranda": hentikan timer dan kosongkan progres,
+  /// sehingga tes berikutnya mulai dari soal 1 dengan waktu penuh.
+  void resetAfterTimeUp() {
+    _timer?.cancel();
+    _answers.fillRange(0, _answers.length, null);
+    _index = 0;
+    _remaining = totalSeconds;
+    _saveDraft();
+  }
+  // ===== Akhir waktu habis =====
+
   @override
   void notifyListeners() {
     if (!_disposed) super.notifyListeners();
