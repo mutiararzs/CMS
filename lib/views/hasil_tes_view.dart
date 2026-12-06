@@ -318,8 +318,54 @@ class HasilTesView extends StatelessWidget {
                 ),
             ],
           ),
+          if (vm.interpretations.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(
+              'INTERPRETASI MINAT DASAR',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                height: 14 / 10,
+                fontWeight: FontWeight.w700,
+                decoration: TextDecoration.underline,
+                decorationColor: LoginColors.link,
+                color: LoginColors.link,
+              ),
+            ),
+            for (final item in vm.interpretations) ...[
+              const SizedBox(height: 12),
+              _buildInterpretationItem(item),
+            ],
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _buildInterpretationItem(InterestInterpretation item) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (item.heading != null)
+          Text(
+            item.level == null
+                ? item.heading!
+                : '${item.heading} • ${item.level}',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 14,
+              height: 22 / 14,
+              fontWeight: FontWeight.w600,
+              color: LoginColors.textDark,
+            ),
+          ),
+        Text(
+          item.text,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            height: 18 / 12,
+            color: LoginColors.textMuted,
+          ),
+        ),
+      ],
     );
   }
 
