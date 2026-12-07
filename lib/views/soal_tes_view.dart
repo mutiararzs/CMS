@@ -1,5 +1,6 @@
 import 'dart:ui' show FontFeature;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +19,9 @@ class SoalTesView extends StatelessWidget {
   static const _slate700 = Color(0xFF334155);
   static const _slate600 = Color(0xFF475569);
   static const _slate300 = Color(0xFFCBD5E1);
+
+  /// Ekstensi file gambar soal. Ganti ke 'jpg' jika file kamu berakhiran .jpg
+  static const _imageExt = 'jpeg';
   static const _slate200 = Color(0xFFE2E8F0);
   static const _slate100 = Color(0xFFF1F5F9);
   static const _answered = Color(0xFFC9EE9E);
@@ -248,13 +252,53 @@ class SoalTesView extends StatelessWidget {
         color: _questionBg,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        vm.current.text,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 18,
-          height: 24.75 / 18,
-          fontWeight: FontWeight.w600,
-          color: _ink,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1 soal = 1 gambar: assets/images/soal/soal_<nomor>.jpeg
+          _buildQuestionImage(vm.index + 1, vm.current.text),
+          Text(
+            vm.current.text,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 18,
+              height: 24.75 / 18,
+              fontWeight: FontWeight.w600,
+              color: _ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuestionImage(int number, String questionText) {
+    final path = 'assets/images/soal/soal_$number.$_imageExt';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220),
+          child: Image.asset(
+            path,
+            width: double.infinity,
+            fit: BoxFit.contain,
+            semanticLabel: questionText,
+            errorBuilder: (_, __, ___) {
+              // Saat development, tunjukkan file mana yang belum ada.
+              if (!kDebugMode) return const SizedBox.shrink();
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                color: _slate300,
+                child: Text(
+                  'Gambar belum ada: $path',
+                  style: const TextStyle(fontSize: 12, color: _slate700),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
