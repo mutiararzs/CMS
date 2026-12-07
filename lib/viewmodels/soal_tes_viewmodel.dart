@@ -19,7 +19,7 @@ class SoalTesViewModel extends ChangeNotifier {
 
   static const pageSize = 10;
   static const questionLimit = 60;
-  static const estimatedMinutes = 25;
+  static const estimatedMinutes = 30;
   static const totalSeconds = estimatedMinutes * 60;
 
   /// 60 soal CABIN-NET, urut nomor item 1-60. Dimuat saat tombol Mulai
