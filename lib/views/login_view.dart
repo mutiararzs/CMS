@@ -14,7 +14,9 @@ import '../viewmodels/register_viewmodel.dart';
 import '../viewmodels/riwayat_viewmodel.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/social_button.dart';
+import '../viewmodels/lupa_sandi_viewmodel.dart'; // BARU
 import 'home_view.dart';
+import 'lupa_sandi_view.dart'; // BARU
 import 'register_view.dart';
 
 class LoginView extends StatefulWidget {
@@ -216,7 +218,16 @@ class _LoginViewState extends State<LoginView> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => _comingSoon('Lupa kata sandi'),
+                  // BARU: dulu `() => _comingSoon('Lupa kata sandi')`
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChangeNotifierProvider(
+                        create: (_) => LupaSandiViewModel(),
+                        child: const LupaSandiView(),
+                      ),
+                    ),
+                  ),
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
