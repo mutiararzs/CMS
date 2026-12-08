@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../utils/login_colors.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/app_dialog.dart';
 import '../viewmodels/infoprib_viewmodel.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../viewmodels/ubah_sandi_viewmodel.dart';
@@ -34,44 +35,18 @@ class _ProfilViewState extends State<ProfilView> {
   }
 
   Future<void> _confirmLogout() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: LoginColors.background,
-        title: Text(
-          'Keluar dari akun?',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: LoginColors.textDark,
-          ),
-        ),
-        content: Text(
-          'Kamu perlu masuk lagi untuk melanjutkan asesmen.',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            color: LoginColors.textMuted,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Keluar',
-              style: TextStyle(color: _logoutText),
-            ),
-          ),
-        ],
-      ),
+    final ok = await AppDialog.show(
+      context,
+      icon: Icons.logout_rounded,
+      title: 'Keluar dari akun?',
+      message: 'Kamu perlu masuk lagi untuk melanjutkan asesmen.',
+      primaryLabel: 'Keluar',
+      primaryValue: true,
+      secondaryLabel: 'Batal',
+      secondaryValue: false,
     );
 
     if (ok != true || !mounted) return;
-
-    // TODO: hapus token/sesi login saat backend siap.
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginView()),
@@ -94,7 +69,6 @@ class _ProfilViewState extends State<ProfilView> {
               children: [
                 _buildProfileCard(vm),
                 const SizedBox(height: 16),
-                
                 _buildSettings(),
                 const SizedBox(height: 24),
                 _buildLogout(vm),
