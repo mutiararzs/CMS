@@ -202,7 +202,7 @@ class _RegisterViewState extends State<RegisterView> {
             const SizedBox(height: 16),
             AuthTextField(
               label: 'Email Siswa',
-              hint: 'nama@sekolah.sch.id',
+              hint: 'nama@gmail.com',
               icon: Icons.mail_outline,
               controller: vm.emailController,
               keyboardType: TextInputType.emailAddress,
