@@ -28,7 +28,27 @@ class TestSession {
   /// untuk melanjutkan tes.
   List<int?> draftAnswers = [];
   int draftIndex = 0;
-  int? draftRemaining;
+  int? draftRemaining; 
+  bool draftExtended = false; // tambahan waktu 5 menit sudah dipakai
+
+  /// Bersihkan data tes di memori saat logout.
+  void clear() {
+    questionData = [];
+    result = null;
+    draftAnswers = [];
+    draftIndex = 0;
+    draftRemaining = null;
+    draftExtended = false;
+  }
+  /// Hapus draft di perangkat (dipakai saat keluar karena waktu habis).
+  Future<void> clearDraft() async {
+    draftAnswers = [];
+    draftIndex = 0;
+    draftRemaining = null;
+    draftExtended = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_draftKey);
+  }
 
   String get _draftKey =>
       'test_draft_${UserSession.instance.user?.email ?? ''}';
@@ -52,7 +72,7 @@ class TestSession {
     draftAnswers = List<int?>.filled(questionData.length, null);
     draftIndex = 0;
     draftRemaining = null;
-
+    draftExtended = false;
     final raw = prefs.getString(_draftKey);
     if (raw == null) return;
 
@@ -63,13 +83,15 @@ class TestSession {
     draftAnswers = [for (final a in answers) a as int?];
     draftIndex = saved['index'] as int;
     draftRemaining = saved['remaining'] as int?;
+    draftExtended = saved['extended'] as bool? ?? false;
   }
 
   Future<void> saveDraft(
     List<int?> answers,
     int index,
-    int remaining,
-  ) async {
+    int remaining, {
+    bool extended = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       _draftKey,
@@ -77,6 +99,7 @@ class TestSession {
         'answers': answers,
         'index': index,
         'remaining': remaining,
+        'extended': extended,
         'updatedAt': DateTime.now().toIso8601String(),
       }),
     );
@@ -97,9 +120,8 @@ class TestSession {
       total: answers.length,
       index: index,
       answered: answered,
-      updatedAt:
-          DateTime.tryParse(saved['updatedAt'] as String? ?? '') ??
-              DateTime.now(),
+      updatedAt: DateTime.tryParse(saved['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 

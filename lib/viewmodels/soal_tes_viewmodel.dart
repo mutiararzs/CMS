@@ -22,10 +22,15 @@ class SoalTesViewModel extends ChangeNotifier {
   static const estimatedMinutes = 25;
   static const totalSeconds = estimatedMinutes * 60;
 
+  /// Tambahan waktu yang bisa dipakai satu kali saat waktu utama habis.
+  static const extraMinutes = 5;
+  static const extraSeconds = extraMinutes * 60;
+
   /// 60 soal CABIN-NET, urut nomor item 1-60. Dimuat saat tombol Mulai
   /// ditekan (InformasiTesViewModel.startTest).
   late final List<RiasecQuestion> questions = [
-    for (final q in TestSession.instance.questionData) RiasecQuestion(q['text']),
+    for (final q in TestSession.instance.questionData)
+      RiasecQuestion(q['text']),
   ];
 
   late final List<int?> _answers =
@@ -33,12 +38,18 @@ class SoalTesViewModel extends ChangeNotifier {
   int _index = TestSession.instance.draftIndex;
   int _remaining = TestSession.instance.draftRemaining ?? totalSeconds;
   Timer? _timer;
+  bool _extended = TestSession.instance.draftExtended;
+  bool _discarded = false;
   bool _isSubmitting = false;
   bool _submitted = false;
   bool _disposed = false;
   String? _errorMessage;
 
   SoalTesViewModel() {
+    _startTimer();
+  }
+  void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_remaining > 0) _remaining--;
       if (_remaining == 0) t.cancel();
@@ -58,6 +69,7 @@ class SoalTesViewModel extends ChangeNotifier {
   int get unansweredCount => total - answeredCount;
 
   bool get isTimeUp => _remaining == 0;
+  bool get isExtended => _extended;
   bool get isTimeLow => _remaining <= 60;
 
   /// Sisa waktu, contoh: 14:32
@@ -76,7 +88,8 @@ class SoalTesViewModel extends ChangeNotifier {
   /// Simpan jawaban, posisi soal, dan sisa waktu di perangkat, supaya tes bisa
   /// dilanjutkan jika jaringan terputus atau aplikasi tertutup mendadak.
   void _saveDraft() {
-    TestSession.instance.saveDraft(_answers, _index, _remaining);
+    TestSession.instance
+        .saveDraft(_answers, _index, _remaining, extended: _extended);
   }
 
   void selectAnswer(int value) {
@@ -134,31 +147,27 @@ class SoalTesViewModel extends ChangeNotifier {
 
   void markTimeUpShown() => _timeUpShown = true;
 
-  /// Pilihan "Mulai Kembali": kosongkan jawaban, kembali ke soal 1, waktu penuh.
-  void restart() {
-    _timer?.cancel();
-    _answers.fillRange(0, _answers.length, null);
-    _index = 0;
-    _remaining = totalSeconds;
+  /// Pilihan "Lanjutkan": tambahan waktu 5 menit (hanya satu kali).
+  void extendTime() {
+    if (_extended) return;
+    _extended = true;
+    _remaining = extraSeconds;
     _timeUpShown = false;
-    _errorMessage = null;
     _saveDraft();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (_remaining > 0) _remaining--;
-      if (_remaining == 0) t.cancel();
-      notifyListeners();
-    });
+    _startTimer();
     notifyListeners();
   }
 
-  /// Pilihan "Kembali ke Beranda": hentikan timer dan kosongkan progres,
-  /// sehingga tes berikutnya mulai dari soal 1 dengan waktu penuh.
+  /// Pilihan "Keluar": buang progres, tidak dikirim ke server (tidak masuk
+  /// riwayat), dan draft dihapus.
   void resetAfterTimeUp() {
     _timer?.cancel();
+    _discarded = true;
     _answers.fillRange(0, _answers.length, null);
     _index = 0;
     _remaining = totalSeconds;
-    _saveDraft();
+    _extended = false;
+    TestSession.instance.clearDraft();
   }
   // ===== Akhir waktu habis =====
 
@@ -172,7 +181,7 @@ class SoalTesViewModel extends ChangeNotifier {
     _disposed = true;
     _timer?.cancel();
     // Simpan sisa waktu terakhir saat keluar dari tes (kecuali sudah terkirim).
-    if (!_submitted) _saveDraft();
+    if (!_submitted && !_discarded) _saveDraft();
     super.dispose();
   }
 }

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../utils/login_colors.dart';
+import '../widgets/app_dialog.dart';
 import '../viewmodels/hasil_tes_viewmodel.dart';
 import '../viewmodels/soal_tes_viewmodel.dart';
 import 'hasil_tes_view.dart';
@@ -26,26 +27,20 @@ class SoalTesView extends StatelessWidget {
   static const _slate100 = Color(0xFFF1F5F9);
   static const _answered = Color(0xFFC9EE9E);
   static const _bulb = Color(0xFFFFE100);
+  static const _extraBg = Color(0xFFFFF1B8);
   static const _error = Color(0xFFBA1A1A);
 
   Future<bool> _confirmExit(BuildContext context) async {
-    final res = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari tes?'),
-        content: const Text(
-            'Jawaban yang sudah diisi tersimpan otomatis, sehingga Anda bisa melanjutkan tes nanti.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Lanjut Mengerjakan'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
+    final res = await AppDialog.show(
+      context,
+      icon: Icons.exit_to_app_rounded,
+      title: 'Keluar dari tes?',
+      message:
+          'Jawaban yang sudah diisi tersimpan otomatis, sehingga Anda bisa melanjutkan tes nanti.',
+      primaryLabel: 'Lanjut Mengerjakan',
+      primaryValue: false,
+      secondaryLabel: 'Keluar',
+      secondaryValue: true,
     );
     return res ?? false;
   }
@@ -53,38 +48,45 @@ class SoalTesView extends StatelessWidget {
   // ===== Waktu habis =====
   Future<void> _showTimeUp(BuildContext context) async {
     final vm = context.read<SoalTesViewModel>();
-    final mulaiKembali = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: const Text('Waktu habis'),
-          content: Text(
-              'Waktu pengerjaan ${SoalTesViewModel.estimatedMinutes} menit '
-              'sudah habis. Pilih ingin kembali ke beranda atau mengerjakan '
-              'ulang dari soal nomor 1.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Kembali ke Beranda'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Mulai Kembali'),
-            ),
-          ],
-        ),
-      ),
-    );
 
-    if (mulaiKembali == true) {
-      vm.restart();
-    } else {
-      vm.resetAfterTimeUp();
-      if (context.mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+    if (!vm.isExtended) {
+      // Waktu utama habis: tawarkan tambahan waktu (satu kali) atau keluar.
+      final lanjut = await AppDialog.show(
+        context,
+        icon: Icons.timer_off_outlined,
+        title: 'Waktu habis',
+        message:
+            'Waktu pengerjaan ${SoalTesViewModel.estimatedMinutes} menit sudah habis. '
+            'Kamu bisa melanjutkan dengan tambahan waktu '
+            '${SoalTesViewModel.extraMinutes} menit (hanya satu kali). '
+            'Jika keluar, jawaban dihapus dan tes ini tidak tercatat di riwayat.',
+        primaryLabel: 'Lanjutkan (+${SoalTesViewModel.extraMinutes} menit)',
+        primaryValue: true,
+        secondaryLabel: 'Keluar',
+        secondaryValue: false,
+        barrierDismissible: false,
+      );
+
+      if (lanjut == true) {
+        vm.extendTime();
+        return;
       }
+    } else {
+      // Tambahan waktu juga habis: tidak ada perpanjangan lagi.
+      await AppDialog.show(
+        context,
+        icon: Icons.timer_off_outlined,
+        title: 'Waktu tambahan habis',
+        message: 'Waktu tambahan ${SoalTesViewModel.extraMinutes} menit sudah '
+            'habis. Jawaban dihapus dan tes ini tidak tercatat di riwayat.',
+        primaryLabel: 'Keluar',
+        barrierDismissible: false,
+      );
+    }
+
+    vm.resetAfterTimeUp();
+    if (context.mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
   // ===== Akhir waktu habis =====
@@ -222,13 +224,17 @@ class SoalTesView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: _slate100,
+        color: vm.isExtended ? _extraBg : _slate100,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.timer_outlined, size: 16, color: color),
+          Icon(
+            vm.isExtended ? Icons.more_time_rounded : Icons.timer_outlined,
+            size: 16,
+            color: color,
+          ),
           const SizedBox(width: 4),
           Text(
             vm.isTimeUp ? 'Waktu habis' : vm.remainingText,
