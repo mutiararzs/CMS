@@ -10,6 +10,7 @@ import '../widgets/app_dialog.dart';
 import '../viewmodels/infoprib_viewmodel.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../viewmodels/ubah_sandi_viewmodel.dart';
+import '../services/user_session.dart';
 import 'infoprib_view.dart';
 import 'login_view.dart';
 import 'ubah_sandi_view.dart';
@@ -47,6 +48,12 @@ class _ProfilViewState extends State<ProfilView> {
     );
 
     if (ok != true || !mounted) return;
+
+    // Hapus token dan sesi pengguna.
+    await UserSession.instance.logout();
+
+    if (!mounted) return;
+
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginView()),
