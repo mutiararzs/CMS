@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../models/login_request.dart';
 import '../services/auth_services.dart';
@@ -54,8 +55,18 @@ class LoginViewModel extends ChangeNotifier {
         _errorMessage = 'Email atau kata sandi salah.';
       }
       return success;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 422) {
+        _errorMessage = 'Email atau kata sandi salah.';
+      } else if (status != null) {
+        _errorMessage = 'Server sedang bermasalah. Silakan coba lagi nanti.';
+      } else {
+        _errorMessage = 'Gagal masuk. Periksa koneksi internet lalu coba lagi.';
+      }
+      return false;
     } catch (_) {
-      _errorMessage = 'Gagal masuk. Periksa koneksi internet lalu coba lagi.';
+      _errorMessage = 'Terjadi kesalahan. Silakan coba lagi.';
       return false;
     } finally {
       _isLoading = false;
