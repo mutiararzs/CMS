@@ -85,25 +85,11 @@ class _RegisterViewState extends State<RegisterView> {
       backgroundColor: LoginColors.background,
       body: Stack(
         children: [
-          Positioned(
-            top: 43,
-            left: 105,
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
-              child: Container(
-                width: 192,
-                height: 192,
-                decoration: const BoxDecoration(
-                  color: LoginColors.glow,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(
@@ -129,7 +115,32 @@ class _RegisterViewState extends State<RegisterView> {
   Widget _buildHeader() {
     return Column(
       children: [
-        AppLogo(size: 104),
+        SizedBox(
+          width: 104,
+          height: 104,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Cahaya biru tepat di belakang logo
+              Positioned(
+                left: -44,
+                top: -44,
+                width: 192,
+                height: 192,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: LoginColors.glow,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+              AppLogo(size: 104, variant: AppLogoVariant.luar),
+            ],
+          ),
+        ),
         const SizedBox(height: 24),
         Text(
           'Buat Akun Baru',
@@ -162,7 +173,8 @@ class _RegisterViewState extends State<RegisterView> {
         color: LoginColors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(
+              color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
         ],
       ),
       child: Form(
@@ -328,7 +340,8 @@ class _RegisterViewState extends State<RegisterView> {
                         ? LoginColors.error
                         : LoginColors.checkboxBorder,
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.5)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(2.5)),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
                 ),
@@ -341,9 +354,15 @@ class _RegisterViewState extends State<RegisterView> {
                   style: base,
                   children: [
                     const TextSpan(text: 'Saya menyetujui '),
-                    TextSpan(text: 'Ketentuan Layanan', style: link, recognizer: _termsTap),
+                    TextSpan(
+                        text: 'Ketentuan Layanan',
+                        style: link,
+                        recognizer: _termsTap),
                     const TextSpan(text: ' & '),
-                    TextSpan(text: 'Kebijakan Privasi', style: link, recognizer: _privacyTap),
+                    TextSpan(
+                        text: 'Kebijakan Privasi',
+                        style: link,
+                        recognizer: _privacyTap),
                     const TextSpan(text: ' asesmen.'),
                   ],
                 ),
@@ -383,7 +402,8 @@ class _RegisterViewState extends State<RegisterView> {
             ? const SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -397,7 +417,8 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 14, color: Colors.white),
+                  const Icon(Icons.arrow_forward,
+                      size: 14, color: Colors.white),
                 ],
               ),
       ),
@@ -411,14 +432,16 @@ class _RegisterViewState extends State<RegisterView> {
         color: LoginColors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(
+              color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
         ],
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Expanded(child: Divider(color: LoginColors.divider, thickness: 1)),
+              const Expanded(
+                  child: Divider(color: LoginColors.divider, thickness: 1)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -432,7 +455,8 @@ class _RegisterViewState extends State<RegisterView> {
                   ),
                 ),
               ),
-              const Expanded(child: Divider(color: LoginColors.divider, thickness: 1)),
+              const Expanded(
+                  child: Divider(color: LoginColors.divider, thickness: 1)),
             ],
           ),
           const SizedBox(height: 16),
@@ -498,7 +522,8 @@ class _RegisterViewState extends State<RegisterView> {
                 ),
               ),
               const SizedBox(width: 2),
-              const Icon(Icons.chevron_right, size: 16, color: LoginColors.link),
+              const Icon(Icons.chevron_right,
+                  size: 16, color: LoginColors.link),
             ],
           ),
         ),

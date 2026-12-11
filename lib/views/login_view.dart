@@ -64,26 +64,11 @@ class _LoginViewState extends State<LoginView> {
       backgroundColor: LoginColors.background,
       body: Stack(
         children: [
-          // Lingkaran cahaya biru di belakang logo
-          Positioned(
-            top: 43,
-            left: 105,
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
-              child: Container(
-                width: 192,
-                height: 192,
-                decoration: const BoxDecoration(
-                  color: LoginColors.glow,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(
@@ -107,7 +92,32 @@ class _LoginViewState extends State<LoginView> {
   Widget _buildHeader() {
     return Column(
       children: [
-        AppLogo(size: 104),
+        SizedBox(
+          width: 104,
+          height: 104,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Cahaya biru tepat di belakang logo
+              Positioned(
+                left: -44,
+                top: -44,
+                width: 192,
+                height: 192,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: LoginColors.glow,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+              AppLogo(size: 104, variant: AppLogoVariant.luar),
+            ],
+          ),
+        ),
         const SizedBox(height: 24),
         Text(
           'Selamat Datang Kembali',
@@ -140,7 +150,8 @@ class _LoginViewState extends State<LoginView> {
         color: LoginColors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: const [
-          BoxShadow(color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(
+              color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
         ],
       ),
       child: Form(
@@ -200,9 +211,12 @@ class _LoginViewState extends State<LoginView> {
                           value: vm.rememberMe,
                           onChanged: vm.toggleRememberMe,
                           activeColor: LoginColors.link,
-                          side: const BorderSide(color: LoginColors.checkboxBorder),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.5)),
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          side: const BorderSide(
+                              color: LoginColors.checkboxBorder),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(2.5)),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -279,7 +293,8 @@ class _LoginViewState extends State<LoginView> {
                 Expanded(
                   child: SocialButton(
                     label: 'Apple',
-                    icon: const Icon(Icons.apple, size: 20, color: Colors.black),
+                    icon:
+                        const Icon(Icons.apple, size: 20, color: Colors.black),
                     onPressed: () => _comingSoon('Masuk dengan Apple'),
                   ),
                 ),
@@ -308,7 +323,8 @@ class _LoginViewState extends State<LoginView> {
             ? const SizedBox(
                 width: 20,
                 height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -322,7 +338,8 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward, size: 14, color: Colors.white),
+                  const Icon(Icons.arrow_forward,
+                      size: 14, color: Colors.white),
                 ],
               ),
       ),
@@ -332,7 +349,8 @@ class _LoginViewState extends State<LoginView> {
   Widget _buildDivider() {
     return Row(
       children: [
-        const Expanded(child: Divider(color: LoginColors.divider, thickness: 1)),
+        const Expanded(
+            child: Divider(color: LoginColors.divider, thickness: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text(
@@ -345,7 +363,8 @@ class _LoginViewState extends State<LoginView> {
             ),
           ),
         ),
-        const Expanded(child: Divider(color: LoginColors.divider, thickness: 1)),
+        const Expanded(
+            child: Divider(color: LoginColors.divider, thickness: 1)),
       ],
     );
   }
@@ -356,7 +375,8 @@ class _LoginViewState extends State<LoginView> {
       children: [
         Text(
           'Belum punya akun?',
-          style: GoogleFonts.plusJakartaSans(fontSize: 14, color: LoginColors.textMuted),
+          style: GoogleFonts.plusJakartaSans(
+              fontSize: 14, color: LoginColors.textMuted),
         ),
         TextButton(
           onPressed: () => Navigator.push(

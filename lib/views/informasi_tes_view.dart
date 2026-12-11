@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../services/test_session.dart';
 import '../utils/login_colors.dart';
 import '../viewmodels/informasi_tes_viewmodel.dart';
 import '../viewmodels/soal_tes_viewmodel.dart';
+import '../widgets/app_dialog.dart';
 import 'soal_tes_view.dart';
 
 class InformasiTesView extends StatelessWidget {
@@ -17,6 +19,36 @@ class InformasiTesView extends StatelessWidget {
 
   Future<void> _start(BuildContext context) async {
     final vm = context.read<InformasiTesViewModel>();
+
+    // Ada tes yang belum selesai? Tanya: lanjutkan atau reset.
+    final draft = await TestSession.instance.loadDraftSummary();
+    if (!context.mounted) return;
+
+    if (draft != null) {
+      final lanjut = await AppDialog.show(
+        context,
+        icon: Icons.history_rounded,
+        title: 'Ada tes yang belum selesai',
+        message:
+            'Kamu sudah menjawab ${draft.answered} dari ${draft.total} soal '
+            '(terakhir di soal ${draft.index + 1}). Lanjutkan dari soal '
+            'terakhir, atau reset dan mulai dari awal? Jika reset, semua '
+            'jawaban dan riwayat pengerjaan yang belum selesai akan dihapus.',
+        primaryLabel: 'Lanjutkan',
+        primaryValue: true,
+        secondaryLabel: 'Reset & Mulai Baru',
+        secondaryValue: false,
+      );
+
+      // Pop up ditutup tanpa memilih: batalkan, jangan mulai tes.
+      if (lanjut == null) return;
+
+      if (!lanjut) {
+        await TestSession.instance.clearDraft();
+        if (!context.mounted) return;
+      }
+    }
+
     final ok = await vm.startTest();
     if (!context.mounted || !ok) return;
     Navigator.push(

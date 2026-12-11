@@ -2,24 +2,30 @@ import 'package:flutter/material.dart';
 
 import '../utils/login_colors.dart';
 
-/// Logo aplikasi "Peta Masa Depanku".
-///
-/// File sumber 1024x1024 (PNG transparan). Gambar didekode sesuai ukuran
-/// tampil x devicePixelRatio supaya tetap tajam di layar HD tanpa
-/// menghabiskan memori.
+enum AppLogoVariant { luar, dalam }
+
 class AppLogo extends StatelessWidget {
-  static const assetPath = 'assets/images/logo-peta-masa-depanku.png';
+  static const luarAssetPath = 'assets/images/pivot.png';
+  static const dalamAssetPath = 'assets/images/pivot_logo.png';
 
   final double size;
+  final AppLogoVariant variant;
 
-  const AppLogo({super.key, required this.size});
+  const AppLogo({
+    super.key,
+    required this.size,
+    this.variant = AppLogoVariant.dalam,
+  });
+
+  String get _assetPath =>
+      variant == AppLogoVariant.luar ? luarAssetPath : dalamAssetPath;
 
   @override
   Widget build(BuildContext context) {
     final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
     return Image.asset(
-      assetPath,
+      _assetPath,
       width: size,
       height: size,
       cacheWidth: px,
