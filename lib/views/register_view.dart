@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../data/legal_texts.dart';
 import '../utils/login_colors.dart';
-import '../widgets/app_logo.dart';
 import '../utils/validators.dart';
 import '../viewmodels/register_viewmodel.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/social_button.dart';
+import 'legal_view.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -27,9 +29,9 @@ class _RegisterViewState extends State<RegisterView> {
   void initState() {
     super.initState();
     _termsTap = TapGestureRecognizer()
-      ..onTap = () => _comingSoon('Ketentuan Layanan');
+      ..onTap = () => _openLegal(LegalTexts.terms);
     _privacyTap = TapGestureRecognizer()
-      ..onTap = () => _comingSoon('Kebijakan Privasi');
+      ..onTap = () => _openLegal(LegalTexts.privacy);
   }
 
   @override
@@ -37,6 +39,13 @@ class _RegisterViewState extends State<RegisterView> {
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
+  }
+
+  void _openLegal(LegalDocument doc) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => LegalView(document: doc)),
+    );
   }
 
   void _comingSoon(String feature) {

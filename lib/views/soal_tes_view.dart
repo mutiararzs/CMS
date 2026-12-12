@@ -318,7 +318,7 @@ class SoalTesView extends StatelessWidget {
             value: i + 1,
             label: SoalTesViewModel.scaleLabels[i],
             selected: vm.currentAnswer == i + 1,
-            onTap: () => vm.selectAnswer(i + 1),
+            onTap: () => vm.answerAndNext(i + 1),
           ),
           if (i < SoalTesViewModel.scaleLabels.length - 1)
             const SizedBox(height: 10),

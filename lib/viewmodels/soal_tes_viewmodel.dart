@@ -98,6 +98,20 @@ class SoalTesViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _advancing = false;
+
+  Future<void> answerAndNext(int value) async {
+    selectAnswer(value);
+    if (isLast || _advancing) return;
+
+    _advancing = true;
+    final from = _index;
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    if (!_disposed && !_discarded && _index == from) next();
+    _advancing = false;
+  }
+
   void next() {
     if (isLast) return;
     _index++;
