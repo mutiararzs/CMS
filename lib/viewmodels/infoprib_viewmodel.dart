@@ -13,11 +13,7 @@ class InformasiPribadiViewModel extends ChangeNotifier {
   final cityController = TextEditingController();
 
   static const levelOptions = ['SMA', 'SMK', 'MA'];
-  static final classOptions = [
-    for (final grade in [10, 11, 12])
-      for (final program in ['IPA', 'IPS'])
-        '$grade $program'
-  ];
+  static const classOptions = ['10', '11', '12'];
 
   DateTime? _birthDate;
   bool _isLoading = false;
@@ -36,7 +32,9 @@ class InformasiPribadiViewModel extends ChangeNotifier {
     phoneController.text = u.phone ?? '';
     schoolController.text = u.school ?? '';
     levelController.text = u.level ?? '';
-    classController.text = u.className ?? '';
+    // Data lama seperti "10 IPA" diambil angkanya saja.
+    final grade = u.className?.split(' ').first ?? '';
+    classController.text = classOptions.contains(grade) ? grade : '';
     cityController.text = u.city ?? '';
     _birthDate = u.birthDate;
     if (_birthDate != null) {

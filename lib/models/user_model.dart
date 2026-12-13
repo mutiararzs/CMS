@@ -39,11 +39,10 @@ class UserModel {
 
   String get firstName => fullName.split(' ').first;
 
-  /// Contoh: Siswa Kelas 12 SMA • IPA
+  /// Contoh: Siswa Kelas 11 SMA
   String get studentInfo {
     if (className == null || level == null) return 'Siswa';
-    final parts = className!.split(' ');
-    final program = parts.length > 1 ? parts[1] : '';
-    return 'Siswa Kelas ${parts[0]} $level • $program';
+    final grade = className!.split(' ').first;
+    return 'Siswa Kelas $grade $level';
   }
 }
