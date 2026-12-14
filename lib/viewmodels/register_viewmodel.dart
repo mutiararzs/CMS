@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../models/register_request.dart';
 import '../services/auth_services.dart';
@@ -79,6 +80,11 @@ class RegisterViewModel extends ChangeNotifier {
         _errorMessage = 'Pendaftaran gagal. Periksa data kamu lalu coba lagi.';
       }
       return success;
+    } on DioException catch (e) {
+      // Pesan validasi dari backend (misalnya email sudah terdaftar).
+      _errorMessage = _validationMessage(e) ??
+          'Gagal mendaftar. Periksa koneksi internet lalu coba lagi.';
+      return false;
     } catch (_) {
       _errorMessage = 'Gagal mendaftar. Periksa koneksi internet lalu coba lagi.';
       return false;
@@ -86,6 +92,28 @@ class RegisterViewModel extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Mengambil pesan error validasi (HTTP 422) dari respons Laravel.
+  String? _validationMessage(DioException e) {
+    if (e.response?.statusCode != 422) return null;
+
+    final data = e.response?.data;
+    if (data is! Map) return null;
+
+    final errors = data['errors'];
+    if (errors is Map) {
+      final emailErrors = errors['email'];
+      if (emailErrors is List && emailErrors.isNotEmpty) {
+        return emailErrors.first.toString();
+      }
+      for (final value in errors.values) {
+        if (value is List && value.isNotEmpty) return value.first.toString();
+      }
+    }
+
+    final message = data['message'];
+    return message is String ? message : null;
   }
 
   String _formatDate(DateTime d) {

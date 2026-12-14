@@ -63,6 +63,16 @@ class _RiwayatViewState extends State<RiwayatView> {
     riwayatVm.refresh();
   }
 
+  /// Unduh hasil tes dari satu riwayat yang dipilih dalam bentuk PDF.
+  Future<void> _downloadPdf(RiwayatItem item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = await context.read<RiwayatViewModel>().downloadPdf(item);
+
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   /// Membuka hasil sesuai kartu yang dipilih atau melanjutkan tes.
   void _onCardAction(RiwayatItem item) {
     if (!item.isDone) {
@@ -385,37 +395,66 @@ class _RiwayatViewState extends State<RiwayatView> {
                   const SizedBox(height: 8),
                   _buildDetailBox(item),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: ElevatedButton(
-                      onPressed: () => _onCardAction(item),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: LoginColors.buttonDark,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.isDone ? 'Lihat Hasil' : 'Lanjutkan',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 44,
+                          child: ElevatedButton(
+                            onPressed: () => _onCardAction(item),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: LoginColors.buttonDark,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  item.isDone ? 'Lihat Hasil' : 'Lanjutkan',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.arrow_forward,
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.arrow_forward,
-                            size: 12,
-                            color: Colors.white,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      // Unduh PDF khusus riwayat ini.
+                      if (item.isDone) ...[
+                        const SizedBox(width: 8),
+                        Material(
+                          color: LoginColors.iconButtonBg,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _downloadPdf(item),
+                            child: const SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Tooltip(
+                                message: 'Unduh PDF',
+                                child: Icon(
+                                  Icons.download_rounded,
+                                  size: 18,
+                                  color: LoginColors.textDark,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

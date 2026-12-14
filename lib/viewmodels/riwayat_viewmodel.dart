@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../services/riwayat_pdf_service.dart';
 import '../services/test_session.dart';
+import '../services/user_session.dart';
+import 'hasil_tes_viewmodel.dart';
 
 enum RiwayatStatus { selesai, dalamProses }
 
@@ -65,6 +68,7 @@ class RiwayatViewModel extends ChangeNotifier {
   ];
 
   bool _disposed = false;
+  bool _isDownloading = false;
   RiwayatStatus? _filter;
 
   RiwayatStatus? get filter => _filter;
@@ -149,6 +153,60 @@ class RiwayatViewModel extends ChangeNotifier {
 
     if (_disposed) return;
     notifyListeners();
+  }
+
+  /// Mengunduh hasil tes dari SATU riwayat yang dipilih sebagai PDF.
+  /// Mengembalikan pesan untuk ditampilkan ke pengguna, atau null jika berhasil.
+  Future<String?> downloadPdf(RiwayatItem item) async {
+    if (_isDownloading) return null;
+
+    const notFound = 'Hasil tes tidak tersedia.';
+    final id = item.resultData?['id'];
+    if (id == null) return notFound;
+
+    _isDownloading = true;
+
+    try {
+      // Data diambil ulang dari backend: hanya milik pengguna yang login,
+      // lalu dipilih tepat satu riwayat berdasarkan ID.
+      final Map<String, dynamic> result;
+      try {
+        final results = await TestSession.instance.loadResults();
+        final matches = results.where((r) => r['id'] == id);
+        if (matches.isEmpty) return notFound;
+        result = matches.first;
+      } catch (_) {
+        return 'Gagal memuat hasil tes. Periksa koneksi internet lalu coba lagi.';
+      }
+
+      if (((result['domains'] as List?) ?? const []).isEmpty &&
+          ((result['basic_interests'] as List?) ?? const []).isEmpty) {
+        return notFound;
+      }
+
+      final user = UserSession.instance.user;
+
+      try {
+        // Isi PDF disusun dengan logika yang sama seperti halaman hasil.
+        final content = HasilTesViewModel(result);
+        try {
+          await RiwayatPdfService.share(
+            name: user?.fullName ?? '',
+            email: user?.email ?? '',
+            result: result,
+            content: content,
+          );
+        } finally {
+          content.dispose();
+        }
+      } catch (_) {
+        return 'Gagal membuat atau mengunduh PDF. Silakan coba lagi.';
+      }
+
+      return null;
+    } finally {
+      _isDownloading = false;
+    }
   }
 
   @override

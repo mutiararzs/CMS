@@ -43,7 +43,12 @@ class HasilTesViewModel extends ChangeNotifier {
     'C': 'Konvensional',
   };
 
-  final Map<String, dynamic> _result = TestSession.instance.result ?? {};
+  final Map<String, dynamic> _result;
+
+  /// Tanpa argumen memakai hasil tes yang sedang aktif. [result] dipakai untuk
+  /// menyusun hasil satu riwayat tertentu (misalnya untuk PDF).
+  HasilTesViewModel([Map<String, dynamic>? result])
+      : _result = result ?? TestSession.instance.result ?? {};
 
   /// Tiga domain teratas dari hasil scoring, urut sesuai `rank` dari backend.
   List<dynamic> get _topDomains {
