@@ -1,31 +1,26 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\TestController;
-use App\Http\Controllers\PasswordController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/', function () {
+    return view('welcome');
+});
 
-Route::get('/ping', fn () => response()->json(['message' => 'pong']));
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::view('/login', 'admin.login')->name('login');
+    Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1');
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/me', fn (Request $request) => $request->user());
-
-    // Profil dan keamanan akun
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::put('/password', [PasswordController::class, 'update']);
-
-    // Asesmen RIASEC
-    Route::get('/test/questions', [TestController::class, 'questions']);
-    Route::post('/test/submit', [TestController::class, 'submit']);
-    Route::get('/test/results', [TestController::class, 'results']);
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::get('/users/export', [AdminController::class, 'export'])->name('export');
+        Route::get('/users/create', [AdminController::class, 'create'])->name('users.create');
+        Route::post('/users', [AdminController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}', [AdminController::class, 'show'])->name('users.show');
+        Route::get('/users/{user}/edit', [AdminController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [AdminController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('users.destroy');
+    });
 });
