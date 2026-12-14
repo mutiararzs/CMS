@@ -11,7 +11,6 @@ import '../utils/validators.dart';
 import '../viewmodels/register_viewmodel.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/auth_text_field.dart';
-import '../widgets/social_button.dart';
 import 'legal_view.dart';
 
 class RegisterView extends StatefulWidget {
@@ -45,12 +44,6 @@ class _RegisterViewState extends State<RegisterView> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => LegalView(document: doc)),
-    );
-  }
-
-  void _comingSoon(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature belum tersedia')),
     );
   }
 
@@ -106,8 +99,6 @@ class _RegisterViewState extends State<RegisterView> {
                       _buildHeader(),
                       const SizedBox(height: 32),
                       _buildFormCard(vm),
-                      const SizedBox(height: 16),
-                      _buildSocialCard(),
                       const SizedBox(height: 16),
                       _buildFooter(),
                     ],
@@ -430,72 +421,6 @@ class _RegisterViewState extends State<RegisterView> {
                       size: 14, color: Colors.white),
                 ],
               ),
-      ),
-    );
-  }
-
-  Widget _buildSocialCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: LoginColors.card,
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1)),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                  child: Divider(color: LoginColors.divider, thickness: 1)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'ATAU MASUK DENGAN',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    height: 14 / 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: LoginColors.dividerLabel,
-                  ),
-                ),
-              ),
-              const Expanded(
-                  child: Divider(color: LoginColors.divider, thickness: 1)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: SocialButton(
-                  label: 'Google',
-                  icon: Text(
-                    'G',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF4285F4),
-                    ),
-                  ),
-                  onPressed: () => _comingSoon('Masuk dengan Google'),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: SocialButton(
-                  label: 'Apple',
-                  icon: const Icon(Icons.apple, size: 20, color: Colors.black),
-                  onPressed: () => _comingSoon('Masuk dengan Apple'),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

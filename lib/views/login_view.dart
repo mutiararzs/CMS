@@ -13,7 +13,6 @@ import '../viewmodels/profile_viewmodel.dart';
 import '../viewmodels/register_viewmodel.dart';
 import '../viewmodels/riwayat_viewmodel.dart';
 import '../widgets/auth_text_field.dart';
-import '../widgets/social_button.dart';
 import '../viewmodels/lupa_sandi_viewmodel.dart'; // BARU
 import 'home_view.dart';
 import 'lupa_sandi_view.dart'; // BARU
@@ -48,12 +47,6 @@ class _LoginViewState extends State<LoginView> {
         ),
       );
     }
-  }
-
-  void _comingSoon(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$feature belum tersedia')),
-    );
   }
 
   @override
@@ -270,36 +263,6 @@ class _LoginViewState extends State<LoginView> {
             ],
             const SizedBox(height: 24),
             _buildSubmitButton(vm),
-            const SizedBox(height: 28),
-            _buildDivider(),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: SocialButton(
-                    label: 'Google',
-                    icon: Text(
-                      'G',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF4285F4),
-                      ),
-                    ),
-                    onPressed: () => _comingSoon('Masuk dengan Google'),
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: SocialButton(
-                    label: 'Apple',
-                    icon:
-                        const Icon(Icons.apple, size: 20, color: Colors.black),
-                    onPressed: () => _comingSoon('Masuk dengan Apple'),
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),
@@ -343,29 +306,6 @@ class _LoginViewState extends State<LoginView> {
                 ],
               ),
       ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        const Expanded(
-            child: Divider(color: LoginColors.divider, thickness: 1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            'ATAU MASUK DENGAN',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-              color: LoginColors.dividerLabel,
-            ),
-          ),
-        ),
-        const Expanded(
-            child: Divider(color: LoginColors.divider, thickness: 1)),
-      ],
     );
   }
 
