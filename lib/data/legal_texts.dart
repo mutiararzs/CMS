@@ -28,20 +28,13 @@ class LegalDocument {
 
 class LegalTexts {
   LegalTexts._();
-
-  // ===========================================================
-  // ISI BAGIAN INI SEBELUM APLIKASI DIRILIS
-  // ===========================================================
   static const appName = 'PIVOT';
   static const organizer =
-      'Tim Pengembang PIVOT, Program Studi [NAMA PRODI KAMU]';
-  static const contactEmail = '[EMAIL AKTIF KAMU]';
+      'Tim Pengembang PIVOT, Program Studi Teknik Informatika';
+  static const contactEmail = 'pivot@gmail.com';
   static const updated = '12 Desember 2026';
-  // ===========================================================
 
-  // -----------------------------------------------------------
   // KETENTUAN LAYANAN
-  // -----------------------------------------------------------
   static const terms = LegalDocument(
     title: 'Ketentuan Layanan',
     updated: updated,
