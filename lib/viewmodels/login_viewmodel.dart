@@ -57,7 +57,12 @@ class LoginViewModel extends ChangeNotifier {
       return success;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      if (status == 401 || status == 422) {
+      final body = e.response?.data;
+      if (body is Map && body['code'] == 'ACCOUNT_DELETED') {
+        // Pesan berasal dari backend (AuthController::AKUN_DIHAPUS).
+        _errorMessage = body['message']?.toString() ??
+            'Akun tidak ditemukan. Silakan daftar terlebih dahulu untuk melanjutkan.';
+      } else if (status == 401 || status == 422) {
         _errorMessage = 'Email atau kata sandi salah.';
       } else if (status != null) {
         _errorMessage = 'Server sedang bermasalah. Silakan coba lagi nanti.';
