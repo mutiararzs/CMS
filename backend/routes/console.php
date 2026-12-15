@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -17,5 +18,17 @@ Artisan::command('admin:make {email}', function (string $email) {
     }
 
     $user->forceFill(['is_admin' => true])->save();
+
+    // Login halaman admin memakai tabel admins.
+    DB::table('admins')->updateOrInsert(
+        ['email' => $user->email],
+        [
+            'name'       => $user->name,
+            'password'   => $user->password,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]
+    );
+
     $this->info("{$email} sekarang admin.");
 })->purpose('Jadikan pengguna sebagai admin');

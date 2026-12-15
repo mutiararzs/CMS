@@ -64,6 +64,9 @@ class LoginViewModel extends ChangeNotifier {
             'Akun tidak ditemukan. Silakan daftar terlebih dahulu untuk melanjutkan.';
       } else if (status == 401 || status == 422) {
         _errorMessage = 'Email atau kata sandi salah.';
+      } else if (status == 429) {
+        _errorMessage =
+            'Terlalu banyak percobaan. Tunggu 1 menit lalu coba lagi.';
       } else if (status != null) {
         _errorMessage = 'Server sedang bermasalah. Silakan coba lagi nanti.';
       } else {
