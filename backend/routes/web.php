@@ -11,7 +11,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::view('/login', 'admin.login')->name('login');
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1');
 
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/users', [AdminController::class, 'users'])->name('users');

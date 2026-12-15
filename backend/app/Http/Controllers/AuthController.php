@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,9 @@ class AuthController extends Controller
 {
     private const EMAIL_TERDAFTAR =
         'Email sudah terdaftar. Silakan gunakan email lain atau login menggunakan akun Anda.';
+
+    private const AKUN_DIHAPUS =
+        'Akun tidak ditemukan. Silakan daftar terlebih dahulu untuk melanjutkan.';
 
     public function register(Request $request)
     {
@@ -60,7 +64,19 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        $user = User::where('email', $data['email'])->first();
+        $email = Str::lower(trim($data['email']));
+
+        // Akun aktif selalu diperiksa lebih dulu. Cadangan LOWER() untuk akun
+        // yang tersimpan dengan huruf besar.
+        $user = User::where('email', $data['email'])->first()
+            ?? User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if (!$user && DB::table('deleted_accounts')->where('email', $email)->exists()) {
+            return response()->json([
+                'code'    => 'ACCOUNT_DELETED',
+                'message' => self::AKUN_DIHAPUS,
+            ], 403);
+        }
 
         if (!$user || !Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Email atau password salah'], 401);

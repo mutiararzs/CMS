@@ -6,6 +6,8 @@ use App\Models\TestResult;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -14,7 +16,7 @@ class AdminController extends Controller
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        if (!Auth::attempt($data + ['is_admin' => true])) {
+        if (!Auth::guard('admin')->attempt($data)) {
             return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
         }
 
@@ -25,7 +27,7 @@ class AdminController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('admin')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -109,8 +111,17 @@ class AdminController extends Controller
     {
         abort_if($user->is_admin, 403);
 
-        $user->tokens()->delete();
-        $user->delete(); // hasil tes ikut terhapus (cascade)
+        // Satu transaksi: pencatatan dan penghapusan berhasil bersama atau batal bersama.
+        DB::transaction(function () use ($user) {
+            // Hanya email yang dicatat, untuk mengenali akun ini saat mencoba login.
+            DB::table('deleted_accounts')->updateOrInsert(
+                ['email' => Str::lower(trim($user->email))],
+                ['deleted_at' => now()]
+            );
+
+            $user->tokens()->delete();
+            $user->delete(); // hasil tes ikut terhapus (cascade)
+        });
 
         return redirect()->route('admin.users')->with('status', 'Pengguna dihapus.');
     }
